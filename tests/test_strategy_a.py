@@ -300,3 +300,140 @@ def test_figure2_prompts_render_the_published_input_notes_and_examples():
     assert text == '## Input\n\niata: "XYZ"\n\n## Output\n\nproperty,value\naltitude, 672'
     r = render(tpl, task, text, "list")
     assert "# Examples\n\n## Input" in r.system and r.user.startswith("Here is the entity")
+
+
+# How G is written, defined in the template (PAPER_INPUT, OWN/CONTEXT/KNOWN_PROPERTY sections) -------------------
+
+_FMT_H = [{"prop_key": "Airport.altitude", "property_name": "altitude"}]
+_FMT_G = [
+    {"property_name": "name", "element_type": "Airport", "path": "Airport", "origin": "node", "value": "Lyon"},
+    {"property_name": "iata", "element_type": "Airport", "path": "Airport", "origin": "node", "value": "LYS"},
+    {"property_name": "cpi", "element_type": "Country", "path": "Airport-[OF]->City-[IN]->Country",
+     "origin": "context", "value": 110.62},
+    {"property_name": "airline", "element_type": "ROUTE_TO", "path": "Airport<-[ROUTE_TO]-",
+     "origin": "context", "value": "AA"},
+]
+
+
+def _fmt_template(tmp_path, body: str):
+    p = tmp_path / "fmt.v1.txt"
+    p.write_text(body, encoding="utf-8")
+    return load_template(p)
+
+
+def test_paper_input_section(tmp_path):
+    tpl = _fmt_template(tmp_path, """### SYSTEM
+Find {properties_csv}.
+### USER
+{paper_input}
+### PAPER_INPUT
+Entity ({node_type}):
+{own_properties}
+Context:
+{context_properties}
+### OWN_PROPERTY
+* {property} = {value}
+### CONTEXT_PROPERTY
+* {element}.{property} = {value} via {relationships} ({kind})
+""")
+    user = render(tpl, Task("t", "v", "Airport", "X", _FMT_H, _FMT_G), "", "list").user
+    assert user == ("Entity (Airport):\n* name = Lyon\n* iata = LYS\nContext:\n"
+                    "* Country.cpi = 110.62 via OF, IN (node)\n* ROUTE_TO.airline = AA via ROUTE_TO (edge)")
+    no_ctx = render(tpl, Task("t", "v", "Airport", "X", _FMT_H, _FMT_G[:2]), "", "list").user
+    assert no_ctx.endswith("Context:\nnone")
+
+
+def test_paper_input_section_can_rebuild_the_published_input(tmp_path):
+    from strategy_a.templates import paper_input
+
+    tpl = _fmt_template(tmp_path, """### SYSTEM
+Find {properties_csv}.
+### USER
+{paper_input}
+### PAPER_INPUT
+Here is the entity extracted from the database that you should seek information about:
+
+input: {own_properties}
+
+Here are some relationships and relationships information about this property in the graph: [{context_properties}].
+### OWN_PROPERTY
+{property}:{value}
+### OWN_SEPARATOR
+,
+### CONTEXT_PROPERTY
+{entry}
+### CONTEXT_SEPARATOR
+, 
+""")
+    task = Task("t", "v", "Airport", "X", _FMT_H, _FMT_G)
+    published = paper_input(task).replace("Information coming from the entity itself: ", "input: ")
+    assert render(tpl, task, "", "list").user == published
+
+
+def test_known_property_section(tmp_path):
+    tpl = _fmt_template(tmp_path, """### USER
+Known:
+{known_properties}
+Find {properties_csv}.
+### KNOWN_PROPERTY
+{label} | {value}
+### KNOWN_SEPARATOR
+\\n
+""")
+    user = render(tpl, Task("t", "v", "Airport", "X", _FMT_H, _FMT_G[:3]), "", "list").user
+    assert user == ("Known:\nAirport name | Lyon\nAirport iata | LYS\n"
+                    "Country (path: Airport-[OF]->City-[IN]->Country) cpi | 110.62\nFind altitude.")
+
+
+def test_format_section_errors(tmp_path):
+    with pytest.raises(ConfigError, match="unknown placeholders in OWN_PROPERTY"):
+        _fmt_template(tmp_path, "### USER\n{paper_input} {properties_csv}\n### PAPER_INPUT\n{own_properties}\n"
+                                "### OWN_PROPERTY\n{nope}\n")
+    with pytest.raises(ConfigError, match="only apply inside a PAPER_INPUT"):
+        _fmt_template(tmp_path, "### USER\n{paper_input} {properties_csv}\n### OWN_PROPERTY\n{property}\n")
+    with pytest.raises(ConfigError, match="no {paper_input}"):
+        _fmt_template(tmp_path, "### USER\n{known_properties} {properties_csv}\n### PAPER_INPUT\n{own_properties}\n")
+
+
+def test_cypher_and_triples_placeholders():
+    from strategy_a.templates import cypher_pattern, property_fields, triples
+
+    own, ctx, edge = _FMT_G[0], _FMT_G[2], _FMT_G[3]
+    back = {"property_name": "flights", "element_type": "Airport", "path": "Airport<-[ROUTE_TO]-Airport",
+            "origin": "context", "value": 5850}
+    assert property_fields(own, "Airport")["value_literal"] == '"Lyon"'
+    assert property_fields(ctx, "Airport")["value_literal"] == "110.62"
+    assert cypher_pattern(own) == '(n:Airport {name: "Lyon"})'
+    assert cypher_pattern(ctx) == "(n:Airport)-[:OF]->(:City)-[:IN]->(:Country {cpi: 110.62})"
+    assert cypher_pattern(edge) == '(n:Airport)<-[:ROUTE_TO {airline: "AA"}]-()'
+    assert cypher_pattern(back) == "(n:Airport)<-[:ROUTE_TO]-(:Airport {flights: 5850})"
+    assert triples(own) == "(this Airport, name, Lyon)"
+    assert triples(ctx) == "(this Airport, OF, a City), (that City, IN, a Country), (that Country, cpi, 110.62)"
+    assert triples(edge) == "(a node, ROUTE_TO, this Airport), (that ROUTE_TO, airline, AA)"
+    assert triples(back) == "(an Airport, ROUTE_TO, this Airport), (that Airport, flights, 5850)"
+
+
+def test_cypher_template(tmp_path):
+    tpl = _fmt_template(tmp_path, """### SYSTEM
+Find {properties_csv}.
+### USER
+{paper_input}
+### PAPER_INPUT
+(n:{node_type} {{{own_properties}}})
+{context_properties}
+### OWN_PROPERTY
+{property}: {value_literal}
+### OWN_SEPARATOR
+, 
+### NO_OWN
+
+### CONTEXT_PROPERTY
+{cypher}
+""")
+    user = render(tpl, Task("t", "v", "Airport", "X", _FMT_H, _FMT_G), "", "list").user
+    assert user.splitlines() == ['(n:Airport {name: "Lyon", iata: "LYS"})',
+                                 "(n:Airport)-[:OF]->(:City)-[:IN]->(:Country {cpi: 110.62})",
+                                 '(n:Airport)<-[:ROUTE_TO {airline: "AA"}]-()']
+    assert render(tpl, Task("t", "v", "Airport", "X", _FMT_H, _FMT_G[2:3]), "", "list").user.startswith(
+        "(n:Airport {})")
+

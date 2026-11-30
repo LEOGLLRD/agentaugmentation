@@ -10,6 +10,36 @@ Template file::
     <optional: how one few-shot example is written>
 
 A file without markers is a user message only. ``{{`` and ``}}`` are literal braces.
+
+Optional sections that change how the given properties G are written. Without them, ``{paper_input}`` and
+``{known_properties}`` are written exactly as in the paper (``paper_input()``, ``render_known()``)::
+
+    ### PAPER_INPUT
+    <the whole {paper_input}, with {own_properties}, {context_properties} and {node_type}>
+    ### OWN_PROPERTY
+    <one property of the node itself, in {paper_input}>            default: - {property}: {value}
+    ### CONTEXT_PROPERTY
+    <one property of the context, in {paper_input}>                default: - {label}: {value}
+    ### KNOWN_PROPERTY
+    <one property of G (own or context), in {known_properties}>    default: the built-in list / JSON
+    ### OWN_SEPARATOR, ### CONTEXT_SEPARATOR, ### KNOWN_SEPARATOR
+    <text between two properties; \n is a line break>              default: \n
+    ### NO_OWN, ### NO_CONTEXT
+    <{own_properties} / {context_properties} when there is none; {node_type} allowed>  default: none
+
+One property is written with {property}, {value}, {element} (its node or relationship type), {path}
+(``Airport-[OF]->City-[IN]->Country``), {label} (``Country (path: ...) cpi``), {relationships} (``OF, IN``),
+{kind} (``node`` or ``edge``), {entry} (the published ``['node', ['OF', 'IN'], 'Country', 'cpi', 110.62]``),
+{node_type}, and:
+
+- {value_literal}: the value as a Cypher / JSON literal, text quoted (``"Italy"``, ``110.62``);
+- {cypher}: the property as a Cypher pattern, ``(n:Airport {iata: "LYS"})``,
+  ``(n:Airport)-[:OF]->(:City)-[:IN]->(:Country {cpi: 110.62})``, ``(n:Airport)<-[:ROUTE_TO {airline: "AA"}]-()``;
+- {triples}: the property as (subject, predicate, object) triples, one per hop, ``(this Airport, iata, LYS)``,
+  ``(this Airport, OF, a City), (that City, IN, a Country), (that Country, cpi, 110.62)``,
+  ``(a node, ROUTE_TO, this Airport), (that ROUTE_TO, airline, AA)``.
+
+The few-shot examples use KNOWN_PROPERTY too.
 """
 
 from __future__ import annotations
@@ -28,7 +58,13 @@ from llmcore.config import ConfigError
 from .tasks import Example, Task
 
 PLACEHOLDER = re.compile(r"\{\{|\}\}|\{([A-Za-z_][A-Za-z0-9_]*)\}")
-SECTIONS = ("SYSTEM", "USER", "EXAMPLE")
+# How G is written (optional): the {paper_input} block, one property, the text between properties, the empty case.
+FORMAT_SECTIONS = ("PAPER_INPUT", "OWN_PROPERTY", "CONTEXT_PROPERTY", "KNOWN_PROPERTY",
+                   "OWN_SEPARATOR", "CONTEXT_SEPARATOR", "KNOWN_SEPARATOR", "NO_OWN", "NO_CONTEXT")
+SECTIONS = ("SYSTEM", "USER", "EXAMPLE") + FORMAT_SECTIONS
+PAPER_INPUT_ALLOWED = {"own_properties", "context_properties", "node_type"}
+PROPERTY_ALLOWED = {"property", "value", "element", "path", "label", "relationships", "kind", "entry", "node_type",
+                    "value_literal", "cypher", "triples"}
 MAIN_ALLOWED = {
     "node_type",
     "known_properties",
@@ -70,6 +106,7 @@ class Template:
     user: str
     example: str
     text: str  # the whole file, for hashing
+    formats: dict[str, str] = dataclasses.field(default_factory=dict)  # FORMAT_SECTIONS present in the file
 
     @property
     def sha256(self) -> str:
@@ -97,6 +134,25 @@ def fill(text: str, values: dict[str, str]) -> str:
     return PLACEHOLDER.sub(sub, text)
 
 
+def _check_formats(path: Path, tpl: Template) -> None:
+    f = tpl.formats
+    for name, text in f.items():
+        allowed = (PAPER_INPUT_ALLOWED if name == "PAPER_INPUT"
+                   else PROPERTY_ALLOWED if name.endswith("_PROPERTY")
+                   else {"node_type"} if name.startswith("NO_") else set())
+        unknown = placeholders(text) - allowed
+        if unknown:
+            raise ConfigError(f"{path}: unknown placeholders in {name} {sorted(unknown)}; allowed: {sorted(allowed)}")
+    paper_parts = {"OWN_PROPERTY", "CONTEXT_PROPERTY", "OWN_SEPARATOR", "CONTEXT_SEPARATOR", "NO_OWN", "NO_CONTEXT"}
+    if paper_parts & set(f) and "PAPER_INPUT" not in f:
+        raise ConfigError(f"{path}: {sorted(paper_parts & set(f))} only apply inside a PAPER_INPUT section")
+    if "PAPER_INPUT" in f and "paper_input" not in placeholders(tpl.system + tpl.user):
+        raise ConfigError(f"{path}: PAPER_INPUT section but no {{paper_input}} in SYSTEM or USER")
+    if {"KNOWN_PROPERTY", "KNOWN_SEPARATOR"} & set(f) and "known_properties" not in placeholders(
+            tpl.system + tpl.user + tpl.example):
+        raise ConfigError(f"{path}: KNOWN_PROPERTY section but no {{known_properties}} in the template")
+
+
 def strip_placeholders(text: str) -> str:
     """Template text as written by a human, without placeholders (for PFE)."""
     return fill(text, {name: "" for name in placeholders(text)})
@@ -122,7 +178,10 @@ def load_template(path: str | Path, allowed: set[str] | None = None, required_gr
         else:
             parts[current].append(line)
     section = {k: "\n".join(v).strip("\n") for k, v in parts.items()}
-    tpl = Template(path, section.get("SYSTEM", ""), section.get("USER", ""), section.get("EXAMPLE", ""), text)
+    formats = {k: section[k] for k in FORMAT_SECTIONS if k in section}
+    tpl = Template(path, section.get("SYSTEM", ""), section.get("USER", ""), section.get("EXAMPLE", ""), text,
+                   formats)
+    _check_formats(path, tpl)
     main = placeholders(tpl.system) | placeholders(tpl.user)
     unknown = main - allowed
     if unknown:
@@ -189,8 +248,99 @@ def _value(v: Any) -> str:
     return json.dumps(v, ensure_ascii=False)
 
 
-def render_known(G: list[dict], fmt: str) -> str:
-    """Render the given properties G as a JSON list or a bullet list."""
+def property_fields(g: dict, node_type: str) -> dict[str, str]:
+    """The values of {property}, {value}, ... for one property of G (OWN/CONTEXT/KNOWN_PROPERTY sections)."""
+    return {
+        "property": g["property_name"],
+        "value": _value(g["value"]),
+        "element": g["element_type"],
+        "path": g["path"],
+        "label": path_label(g["path"], g["property_name"]),
+        "relationships": ", ".join(re.findall(r"\[([^\]]+)\]", g["path"])),
+        "kind": context_entry(g)[0],
+        "entry": str(context_entry(g)),
+        "node_type": node_type,
+        "value_literal": _literal(g["value"]),
+        "cypher": cypher_pattern(g),
+        "triples": triples(g),
+    }
+
+
+def _literal(v: Any) -> str:
+    """A value as a Cypher / JSON literal: text quoted, numbers as they are."""
+    return json.dumps(v, ensure_ascii=False)
+
+
+def _hops(path: str) -> tuple[str, list[tuple[str, bool, str]]]:
+    """``Airport-[OF]->City<-[HAS]-`` -> ("Airport", [("OF", True, "City"), ("HAS", False, "")]).
+
+    Each hop is (relationship, outgoing?, type of the node reached); "" when the path ends on the relationship."""
+    tokens = [t for t in _HOP.split(path) if t != ""]
+    hops, i = [], 1
+    while i < len(tokens):
+        end = tokens[i + 1] if i + 1 < len(tokens) else ""
+        hops.append((tokens[i].strip("-<>[]"), not tokens[i].startswith("<"), end))
+        i += 2
+    return tokens[0], hops
+
+
+def _is_edge(g: dict) -> bool:
+    """The property belongs to the last relationship of the path, not to a node."""
+    hops = _hops(g["path"])[1]
+    return bool(hops) and hops[-1][2] == ""
+
+
+def cypher_pattern(g: dict) -> str:
+    """One property of G as a Cypher pattern, with the node n of the task as ``n``."""
+    start, hops = _hops(g["path"])
+    props = f"{{{g['property_name']}: {_literal(g['value'])}}}"
+    if not hops:
+        return f"(n:{start} {props})"
+    out, edge = f"(n:{start})", _is_edge(g)
+    for k, (rel, outgoing, end) in enumerate(hops):
+        last = k == len(hops) - 1
+        r = f"[:{rel} {props}]" if last and edge else f"[:{rel}]"
+        node = "()" if last and edge else f"(:{end} {props})" if last else f"(:{end})"
+        out += (f"-{r}->" if outgoing else f"<-{r}-") + node
+    return out
+
+
+def _a(word: str) -> str:
+    return ("an " if word[:1].lower() in "aeiou" else "a ") + word
+
+
+def triples(g: dict) -> str:
+    """One property of G as (subject, predicate, object) triples, one per hop."""
+    start, hops = _hops(g["path"])
+    prop, value = g["property_name"], _value(g["value"])
+    subject, out = f"this {start}", []
+    for rel, outgoing, end in hops:
+        other = _a(end) if end else "a node"
+        out.append(f"({subject}, {rel}, {other})" if outgoing else f"({other}, {rel}, {subject})")
+        subject = f"that {end}" if end else other  # the same node, mentioned again
+    if _is_edge(g):
+        out.append(f"(that {hops[-1][0]}, {prop}, {value})")
+    else:
+        out.append(f"({subject}, {prop}, {value})")
+    return ", ".join(out)
+
+
+def _separator(formats: dict[str, str], name: str) -> str:
+    return formats[name].replace("\\n", "\n") if name in formats else "\n"
+
+
+def _write(G: list[dict], node_type: str, formats: dict[str, str], item: str, sep: str, default: str,
+           empty: str | None = None) -> str:
+    """G written with the template's ``item`` section, joined with its ``sep`` section."""
+    if not G and empty is not None:
+        return fill(formats.get(empty, "none"), {"node_type": node_type})
+    return _separator(formats, sep).join(fill(formats.get(item, default), property_fields(g, node_type)) for g in G)
+
+
+def render_known(G: list[dict], fmt: str, formats: dict[str, str] | None = None, node_type: str = "") -> str:
+    """Render the given properties G as a JSON list or a bullet list, or with the template's KNOWN_PROPERTY."""
+    if formats and "KNOWN_PROPERTY" in formats:
+        return _write(G, node_type, formats, "KNOWN_PROPERTY", "KNOWN_SEPARATOR", "")
     if fmt == "json":
         return json.dumps(
             [{"property": path_label(g["path"], g["property_name"]), "value": g["value"]} for g in G],
@@ -223,7 +373,7 @@ def render_examples(template: Template, examples: list[Example], fmt: str) -> st
                 {
                     "index": str(i),
                     "node_type": ex.node_type,
-                    "known_properties": render_known(ex.G, fmt),
+                    "known_properties": render_known(ex.G, fmt, template.formats, ex.node_type),
                     "target_properties": render_targets(labels),
                     "answer": answer,
                     "example_input": "\n".join(f"{g['property_name']}: {_quoted(g['value'])}" for g in ex.G),
@@ -292,6 +442,19 @@ def paper_input(task: Task) -> str:
     return "\n".join(lines)
 
 
+def paper_input_from_template(task: Task, formats: dict[str, str]) -> str:
+    """{paper_input} written with the template's PAPER_INPUT section (see the module docstring)."""
+    own = [g for g in task.G if _is_own_entry(task, g)]
+    ctx = [g for g in task.G if not _is_own_entry(task, g)]
+    return fill(formats["PAPER_INPUT"], {
+        "own_properties": _write(own, task.node_type, formats, "OWN_PROPERTY", "OWN_SEPARATOR",
+                                 "- {property}: {value}", "NO_OWN"),
+        "context_properties": _write(ctx, task.node_type, formats, "CONTEXT_PROPERTY", "CONTEXT_SEPARATOR",
+                                     "- {label}: {value}", "NO_CONTEXT"),
+        "node_type": task.node_type,
+    })
+
+
 def render_property_notes(task: Task, notes: dict[str, str] | None) -> str:
     """Descriptions of the properties of H and G that have one (``property_notes`` in the config)."""
     if not notes:
@@ -308,13 +471,15 @@ def render(template: Template, task: Task, examples_text: str, fmt: str, with_co
     needed = placeholders(template.system) | placeholders(template.user)
     values = {
         "node_type": task.node_type,
-        "known_properties": render_known(task.G, fmt),
+        "known_properties": render_known(task.G, fmt, template.formats, task.node_type),
         "target_properties": render_targets(labels),
         "output_format": render_output_format(labels),
         "examples": examples_text,
         "properties_csv": ",".join(h["property_name"] for h in task.H),
         "published_input": published_input(task, with_context) if "published_input" in needed else "",
-        "paper_input": paper_input(task) if "paper_input" in needed else "",
+        "paper_input": ("" if "paper_input" not in needed
+                        else paper_input_from_template(task, template.formats) if "PAPER_INPUT" in template.formats
+                        else paper_input(task)),
         "property_notes": render_property_notes(task, notes),
     }
     system = _tidy(fill(template.system, values)) or None
@@ -328,6 +493,7 @@ def _tidy(text: str) -> str:
 def pfe_text(template: Template, examples_text: str) -> str:
     """Text a human wrote for this variant: template without placeholders, plus the examples (§5.6)."""
     parts = [strip_placeholders(template.system), strip_placeholders(template.user)]
+    parts += [strip_placeholders(text) for text in template.formats.values()]  # written by hand too
     if examples_text:
         parts.append(examples_text)
     return "\n".join(p for p in parts if p.strip())

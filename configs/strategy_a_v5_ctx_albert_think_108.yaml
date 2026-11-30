@@ -1,0 +1,57 @@
+# Strategy A on the 108 resampled airport tasks of the paper, on Albert, with thinking ON at effort "low" for all 3 models.
+#   strategy-a check  --config configs/strategy_a_v5_ctx_albert_think_108.yaml --ping
+#   strategy-a run    --config configs/strategy_a_v5_ctx_albert_think_108.yaml --templates zero,zero_cypher_v3 --runs 1
+# Same results files as the other Albert configs: albert-gpt-oss-120b is the same model with the same settings, so its
+# runs already done are reused; gemma and deepseek have new ids (-think-low) because their settings changed.
+# Kept apart from the published runs: own output_dir and cache_dir.
+
+inputs:
+  tasks: tasks/airports/v5_ctx_resampled108/tasks.csv   # the 108 tasks of the paper (resampled by difficulty)
+  examples: data/examples/airports_v5.json
+  property_notes: data/property_notes/airports.yaml
+runs_per_task: 3
+pfe_tokenizer: cl100k_base
+repair: true
+output_dir: results/airports/v5_ctx/strategy_a_albert/
+cache_dir: results/airports/v5_ctx/strategy_a_albert/cache/
+
+templates:
+  # Baseline: the paper's zero-shot prompt, unchanged.
+  - {id: zero, file: templates/figure2/zero.v2.txt, output: csv}
+  # Your prompts: a file in templates/custom/ and one entry here. How {paper_input} / {known_properties} are written
+  # is set in the file itself (sections PAPER_INPUT, OWN_PROPERTY, CONTEXT_PROPERTY, KNOWN_PROPERTY, ...; see the
+  # docstring of src/strategy_a/templates.py). A file without these sections writes them as in the paper.
+  # A new wording = a new file (name.v2.txt) and a new id: finished runs are skipped by (task, model, id, run).
+  - {id: zero_entityinfo, file: templates/custom/zero_entityinfo.v1.txt, output: csv}
+  - {id: zero_lines, file: templates/custom/zero_lines.v1.txt, output: csv}
+  - {id: zero_cypher, file: templates/custom/zero_cypher.v1.txt, output: csv}
+  - {id: zero_cypher_v2, file: templates/custom/zero_cypher.v2.txt, output: csv}  
+  - {id: zero_cypher_v3, file: templates/custom/zero_cypher.v3.txt, output: csv}
+  - {id: zero_triples, file: templates/custom/zero_triples.v1.txt, output: csv}
+  - {id: zero_triples_v2, file: templates/custom/zero_triples.v2.txt, output: csv}   # SYSTEM text adapted to triples (as zero_cypher_v3)
+
+model_defaults:
+  provider: openai                                   # Albert speaks the OpenAI Chat Completions API
+  base_url: https://albert.api.etalab.gouv.fr/v1
+  api_key_env: ALBERT_KEY                   # set in ~/.bashrc
+  params: {temperature: 0.7, max_tokens: 4096}
+  max_concurrency: 2
+  timeout_s: 300
+  max_retries: 5
+  energy: {method: none}
+
+models:
+  # Thinking on, effort low, for all 3 models.
+  # - gpt-oss always thinks; reasoning_effort is its real effort switch (as in the paper).
+  # - gemma and deepseek: thinking is turned on by chat_template_kwargs (`think:` only works with the Ollama provider).
+  #   reasoning_effort: low is sent too, but a test on 2026-11-25 showed no clear effect on their thinking length.
+  # - Thinking can go past 4096 tokens (deepseek: ~40% of runs), hence max_tokens 16384 for gemma and deepseek.
+  - id: albert-gpt-oss-120b
+    model: gpt-oss-120b
+    params: {extra: {reasoning_effort: low}}
+  - id: albert-gemma4-31b-think-low
+    model: gemma-4-31b-it
+    params: {max_tokens: 16384, extra: {reasoning_effort: low, extra_body: {chat_template_kwargs: {enable_thinking: true}}}}
+  - id: albert-deepseek-v4-flash-think-low
+    model: deepseek-v4-flash-0731
+    params: {max_tokens: 16384, extra: {reasoning_effort: low, extra_body: {chat_template_kwargs: {thinking: true}}}}

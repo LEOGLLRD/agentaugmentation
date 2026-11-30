@@ -1,0 +1,11 @@
+{
+  "name": "soccer",
+  "labels": ["Player"],
+  "home": "/home/lgaillard/.config/neo4j-desktop/Application/Data/dbmss/dbms-81660acf-d92d-430f-8020-308a3ede5cde",
+  "number_of_node": 9819,
+  "number_of_edge": 25385,
+  "avg_properties_node": 3.941,
+  "avg_properties_edge": 39.97,
+  "username": "neo4j",
+  "password": "leoleoleo"
+}

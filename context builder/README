@@ -1,0 +1,56 @@
+
+# Command
+```
+build_context_by_ids.py configs/airports.json \
+    --node-ids configs/airport_node_ids.txt \
+    --max-hops 3
+```
+
+## Arguments
+
+config (required): JSON file describing the database. The fields actually used are:
+
+- name: used for the report file name.
+
+- home: path to the DBMS folder, the one that contains bin/neo4j.
+
+- username and password.
+
+- labels: used only when --node-ids is not given.
+
+- uri (optional): defaults to bolt://localhost:7687.
+
+The numeric fields (number_of_node, etc.) must still be present because the config loader requires them, but their values aren't used.
+
+--node-ids: text file with one id(n) per line. Blank lines and lines starting with # are ignored. Without this option, every node carrying one of the config labels is processed. To find an id: MATCH (n:Airport {iata:"CDG"}) RETURN id(n).
+
+--max-hops: the maximum number of relationships followed along the many-to-one (n:1) paths. There is no limit by default.
+
+--no-dbms-management: use a Neo4j instance that is already running. Without it, the script stops any running DBMS, starts the one in the config, and stops it again at the end, so the instance should be off before you run it.
+
+## What it does
+
+Finds the relationship types that are many-to-one across the whole graph (for airports: OF and IN).
+
+Loads the selected nodes with all their edges and neighbours, then follows only the n:1 edges outward, one hop at a time.
+
+Computes context(n) with node_context.context_elements. Each element is kept once, with its shortest path, and each property is named <path>.<property>. For example:
+
+- Airport.iata (the node itself)
+
+- Airport<-[ROUTE_TO]-.distance (an incoming edge)
+
+- Airport-[OF]->City-[IN]->Country.gdp (two hops along n:1 paths)
+
+## Outputs (the data/ and reports/ folders are created if missing)
+
+### data/<Type>_context_selected_nodes.csv: 
+One row per node (rootId) and one column per property key. Each cell is a JSON list, because several elements can share a path (for example, all ROUTE_TO neighbours).
+
+### data/<Type>_context_long_selected_nodes.csv: 
+One row per node, context element and property, with the columns rootId, kind, elementId, path, hops, property, prop_key, value.
+
+### reports/<name>_n1_relationships.csv: 
+The cardinality of each source type, relationship and target type, and whether that relationship is followed as n:1.
+
+When --node-ids is not given, the _selected_nodes suffix is dropped from the file names.

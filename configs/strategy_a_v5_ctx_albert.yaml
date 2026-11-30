@@ -1,0 +1,62 @@
+# Strategy A on airports-v5-ctx with custom prompts, on the Albert API (DINUM, OpenAI-compatible).
+#   strategy-a check  --config configs/strategy_a_v5_ctx_albert.yaml --ping
+#   strategy-a render --config configs/strategy_a_v5_ctx_albert.yaml --variant zero_cypher
+#   strategy-a run    --config configs/strategy_a_v5_ctx_albert.yaml --limit 5 --runs 1
+# Kept apart from the published runs: own output_dir and cache_dir.
+
+inputs:
+  tasks: tasks/airports/v5_ctx/tasks.csv
+  examples: data/examples/airports_v5.json
+  property_notes: data/property_notes/airports.yaml
+runs_per_task: 3
+pfe_tokenizer: cl100k_base
+repair: true
+output_dir: results/airports/v5_ctx/strategy_a_albert/
+cache_dir: results/airports/v5_ctx/strategy_a_albert/cache/
+
+templates:
+  # Baseline: the paper's zero-shot prompt, unchanged.
+  - {id: zero, file: templates/figure2/zero.v2.txt, output: csv}
+  # Your prompts: a file in templates/custom/ and one entry here. How {paper_input} / {known_properties} are written
+  # is set in the file itself (sections PAPER_INPUT, OWN_PROPERTY, CONTEXT_PROPERTY, KNOWN_PROPERTY, ...; see the
+  # docstring of src/strategy_a/templates.py). A file without these sections writes them as in the paper.
+  # A new wording = a new file (name.v2.txt) and a new id: finished runs are skipped by (task, model, id, run).
+  - {id: zero_entityinfo, file: templates/custom/zero_entityinfo.v1.txt, output: csv}
+  - {id: zero_lines, file: templates/custom/zero_lines.v1.txt, output: csv}
+  - {id: zero_cypher, file: templates/custom/zero_cypher.v1.txt, output: csv}
+  - {id: zero_cypher_v2, file: templates/custom/zero_cypher.v2.txt, output: csv}   # SYSTEM text adapted to Cypher
+  - {id: zero_cypher_v3, file: templates/custom/zero_cypher.v3.txt, output: csv}
+  - {id: zero_triples, file: templates/custom/zero_triples.v1.txt, output: csv}
+  - {id: zero_triples_v2, file: templates/custom/zero_triples.v2.txt, output: csv}   # SYSTEM text adapted to triples (as zero_cypher_v3)
+
+model_defaults:
+  provider: openai                                   # Albert speaks the OpenAI Chat Completions API
+  base_url: https://albert.api.etalab.gouv.fr/v1
+  api_key_env: ALBERT_KEY                   # set in ~/.bashrc
+  params: {temperature: 0.7, max_tokens: 4096}
+  max_concurrency: 2
+  timeout_s: 300
+  max_retries: 5
+  energy: {method: none}
+
+models:
+  # Model ids: check the list your key can use with
+  #   curl -s -H "Authorization: Bearer $ALBERT_KEY" https://albert.api.etalab.gouv.fr/v1/models
+  # The first three are the same models as in the paper (there on Ollama Cloud).
+  - id: albert-gpt-oss-120b
+    model: gpt-oss-120b
+    params: {extra: {reasoning_effort: low}}        # as in the paper: lowest reasoning effort
+  - id: albert-gemma4-31b
+    model: gemma-4-31b-it
+  - id: albert-deepseek-v4-flash
+    model: deepseek-v4-flash-0731
+    params: {extra: {extra_body: {chat_template_kwargs: {thinking: false}}}}   # reasoning off, as in the paper (~300 -> ~10 tokens)
+  # Gemma and deepseek with thinking on (not as in the paper). Off for now: uncomment to use them.
+  # `think:` only works with the Ollama provider; on Albert each model has its own switch in chat_template_kwargs.
+  # Thinking can go past 4096 tokens (deepseek: ~40% of runs), hence max_tokens 16384.
+  # - id: albert-gemma4-31b-think
+  #   model: gemma-4-31b-it
+  #   params: {max_tokens: 16384, extra: {extra_body: {chat_template_kwargs: {enable_thinking: true}}}}
+  # - id: albert-deepseek-v4-flash-think
+  #   model: deepseek-v4-flash-0731
+  #   params: {max_tokens: 16384, extra: {extra_body: {chat_template_kwargs: {thinking: true}}}}

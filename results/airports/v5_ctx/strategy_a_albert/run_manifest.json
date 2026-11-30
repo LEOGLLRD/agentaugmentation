@@ -1,0 +1,508 @@
+{
+  "strategy": "A",
+  "task_set_version": "airports-v5-ctx",
+  "tasks_file": {
+    "path": "tasks/airports/v5_ctx_resampled108/tasks.csv",
+    "sha256": "09f5038d0c4b3c1beca14d29b43e05c01269ca70df59ed34425e2e26114f4320"
+  },
+  "examples_file": null,
+  "templates": {
+    "zero_triples_v2": {
+      "file": "/home/lgaillard/Documents/GitHub/agentaugmentation/templates/custom/zero_triples.v2.txt",
+      "sha256": "e6dc3903cff7a922cc95426c9722ba3313c8e38b664c79d708e6263ccdc4dbed"
+    }
+  },
+  "variants": [
+    {
+      "id": "zero_triples_v2",
+      "template": "zero_triples_v2",
+      "n_examples": 0,
+      "prompt_version": "v2"
+    }
+  ],
+  "pfe_tokens": {
+    "zero_triples_v2|albert-gpt-oss-120b": 183,
+    "zero_triples_v2|albert-gemma4-31b-think-low": 183,
+    "zero_triples_v2|albert-deepseek-v4-flash-think-low": 183
+  },
+  "tokenizers": {
+    "albert-gpt-oss-120b": "cl100k_base",
+    "albert-gemma4-31b-think-low": "cl100k_base",
+    "albert-deepseek-v4-flash-think-low": "cl100k_base"
+  },
+  "models": [
+    {
+      "id": "albert-gpt-oss-120b",
+      "provider": "openai",
+      "model": "gpt-oss-120b",
+      "params": {
+        "temperature": 0.7,
+        "max_tokens": 4096,
+        "extra": {
+          "reasoning_effort": "low"
+        }
+      },
+      "max_concurrency": 2,
+      "rpm": null,
+      "timeout_s": 300,
+      "max_retries": 5,
+      "api_key_env": "ALBERT_KEY",
+      "base_url": "https://albert.api.etalab.gouv.fr/v1",
+      "options": {},
+      "tokenizer": null,
+      "energy": {
+        "method": "none",
+        "ecologits_provider": null,
+        "ecologits_model": null,
+        "electricity_mix_zone": null,
+        "country_iso_code": "FRA"
+      },
+      "pricing": null,
+      "enabled": true
+    },
+    {
+      "id": "albert-gemma4-31b-think-low",
+      "provider": "openai",
+      "model": "gemma-4-31b-it",
+      "params": {
+        "temperature": 0.7,
+        "max_tokens": 16384,
+        "extra": {
+          "reasoning_effort": "low",
+          "extra_body": {
+            "chat_template_kwargs": {
+              "enable_thinking": true
+            }
+          }
+        }
+      },
+      "max_concurrency": 2,
+      "rpm": null,
+      "timeout_s": 300,
+      "max_retries": 5,
+      "api_key_env": "ALBERT_KEY",
+      "base_url": "https://albert.api.etalab.gouv.fr/v1",
+      "options": {},
+      "tokenizer": null,
+      "energy": {
+        "method": "none",
+        "ecologits_provider": null,
+        "ecologits_model": null,
+        "electricity_mix_zone": null,
+        "country_iso_code": "FRA"
+      },
+      "pricing": null,
+      "enabled": true
+    },
+    {
+      "id": "albert-deepseek-v4-flash-think-low",
+      "provider": "openai",
+      "model": "deepseek-v4-flash-0731",
+      "params": {
+        "temperature": 0.7,
+        "max_tokens": 16384,
+        "extra": {
+          "reasoning_effort": "low",
+          "extra_body": {
+            "chat_template_kwargs": {
+              "thinking": true
+            }
+          }
+        }
+      },
+      "max_concurrency": 2,
+      "rpm": null,
+      "timeout_s": 300,
+      "max_retries": 5,
+      "api_key_env": "ALBERT_KEY",
+      "base_url": "https://albert.api.etalab.gouv.fr/v1",
+      "options": {},
+      "tokenizer": null,
+      "energy": {
+        "method": "none",
+        "ecologits_provider": null,
+        "ecologits_model": null,
+        "electricity_mix_zone": null,
+        "country_iso_code": "FRA"
+      },
+      "pricing": null,
+      "enabled": true
+    }
+  ],
+  "model_versions": {
+    "albert-gpt-oss-120b": [
+      "gpt-oss-120b"
+    ],
+    "albert-gemma4-31b-think-low": [
+      "gemma-4-31b-it"
+    ],
+    "albert-deepseek-v4-flash-think-low": [
+      "deepseek-v4-flash-0731"
+    ],
+    "albert-gemma4-31b": [
+      "gemma-4-31b-it"
+    ],
+    "albert-deepseek-v4-flash": [
+      "deepseek-v4-flash-0731"
+    ],
+    "albert-gemma4-31b-think": [
+      "gemma-4-31b-it"
+    ],
+    "albert-deepseek-v4-flash-think": [
+      "deepseek-v4-flash-0731"
+    ]
+  },
+  "model_details": {
+    "albert-gpt-oss-120b": {},
+    "albert-gemma4-31b-think-low": {},
+    "albert-deepseek-v4-flash-think-low": {}
+  },
+  "config": {
+    "inputs": {
+      "tasks": "tasks/airports/v5_ctx_resampled108/tasks.csv",
+      "examples": "data/examples/airports_v5.json",
+      "property_notes": "data/property_notes/airports.yaml"
+    },
+    "runs_per_task": 3,
+    "pfe_tokenizer": "cl100k_base",
+    "repair": true,
+    "output_dir": "results/airports/v5_ctx/strategy_a_albert/",
+    "cache_dir": "results/airports/v5_ctx/strategy_a_albert/cache/",
+    "templates": [
+      {
+        "id": "zero",
+        "file": "templates/figure2/zero.v2.txt",
+        "output": "csv"
+      },
+      {
+        "id": "zero_entityinfo",
+        "file": "templates/custom/zero_entityinfo.v1.txt",
+        "output": "csv"
+      },
+      {
+        "id": "zero_lines",
+        "file": "templates/custom/zero_lines.v1.txt",
+        "output": "csv"
+      },
+      {
+        "id": "zero_cypher",
+        "file": "templates/custom/zero_cypher.v1.txt",
+        "output": "csv"
+      },
+      {
+        "id": "zero_cypher_v2",
+        "file": "templates/custom/zero_cypher.v2.txt",
+        "output": "csv"
+      },
+      {
+        "id": "zero_cypher_v3",
+        "file": "templates/custom/zero_cypher.v3.txt",
+        "output": "csv"
+      },
+      {
+        "id": "zero_triples",
+        "file": "templates/custom/zero_triples.v1.txt",
+        "output": "csv"
+      },
+      {
+        "id": "zero_triples_v2",
+        "file": "templates/custom/zero_triples.v2.txt",
+        "output": "csv"
+      }
+    ],
+    "model_defaults": {
+      "provider": "openai",
+      "base_url": "https://albert.api.etalab.gouv.fr/v1",
+      "api_key_env": "ALBERT_KEY",
+      "params": {
+        "temperature": 0.7,
+        "max_tokens": 4096
+      },
+      "max_concurrency": 2,
+      "timeout_s": 300,
+      "max_retries": 5,
+      "energy": {
+        "method": "none"
+      }
+    },
+    "models": [
+      {
+        "id": "albert-gpt-oss-120b",
+        "model": "gpt-oss-120b",
+        "params": {
+          "extra": {
+            "reasoning_effort": "low"
+          }
+        }
+      },
+      {
+        "id": "albert-gemma4-31b-think-low",
+        "model": "gemma-4-31b-it",
+        "params": {
+          "max_tokens": 16384,
+          "extra": {
+            "reasoning_effort": "low",
+            "extra_body": {
+              "chat_template_kwargs": {
+                "enable_thinking": true
+              }
+            }
+          }
+        }
+      },
+      {
+        "id": "albert-deepseek-v4-flash-think-low",
+        "model": "deepseek-v4-flash-0731",
+        "params": {
+          "max_tokens": 16384,
+          "extra": {
+            "reasoning_effort": "low",
+            "extra_body": {
+              "chat_template_kwargs": {
+                "thinking": true
+              }
+            }
+          }
+        }
+      }
+    ]
+  },
+  "code_version": "07cb8f9b2ccd9646c408f09a60b3ee8f9f2536fc",
+  "runs": [
+    {
+      "start": "2026-11-25T09:58:39.233780+00:00",
+      "end": "2026-11-25T09:58:40.713764+00:00",
+      "counts": {
+        "ok": 2
+      },
+      "callers": {
+        "albert-deepseek-v4-flash": {
+          "calls": 1,
+          "cache_hits": 1,
+          "retries": 0,
+          "failures": 0
+        }
+      }
+    },
+    {
+      "start": "2026-11-25T10:00:49.797054+00:00",
+      "end": "2026-11-25T10:24:51.548573+00:00",
+      "counts": {
+        "ok": 635,
+        "api_error": 11
+      },
+      "callers": {
+        "albert-gpt-oss-120b": {
+          "calls": 353,
+          "cache_hits": 2,
+          "retries": 139,
+          "failures": 7
+        },
+        "albert-gemma4-31b": {
+          "calls": 266,
+          "cache_hits": 2,
+          "retries": 52,
+          "failures": 4
+        },
+        "albert-deepseek-v4-flash": {
+          "calls": 242,
+          "cache_hits": 1,
+          "retries": 29,
+          "failures": 0
+        }
+      }
+    },
+    {
+      "start": "2026-11-25T10:30:57.916320+00:00",
+      "end": "2026-11-25T10:31:00.110246+00:00",
+      "counts": {
+        "ok": 11
+      },
+      "callers": {
+        "albert-gpt-oss-120b": {
+          "calls": 7,
+          "cache_hits": 0,
+          "retries": 0,
+          "failures": 0
+        },
+        "albert-gemma4-31b": {
+          "calls": 4,
+          "cache_hits": 0,
+          "retries": 0,
+          "failures": 0
+        },
+        "albert-deepseek-v4-flash": {
+          "calls": 0,
+          "cache_hits": 0,
+          "retries": 0,
+          "failures": 0
+        }
+      }
+    },
+    {
+      "start": "2026-11-25T10:40:51.409660+00:00",
+      "end": "2026-11-25T10:52:23.365353+00:00",
+      "counts": {
+        "ok": 321,
+        "api_error": 3
+      },
+      "callers": {
+        "albert-gpt-oss-120b": {
+          "calls": 172,
+          "cache_hits": 1,
+          "retries": 65,
+          "failures": 3
+        },
+        "albert-gemma4-31b": {
+          "calls": 133,
+          "cache_hits": 1,
+          "retries": 26,
+          "failures": 0
+        },
+        "albert-deepseek-v4-flash": {
+          "calls": 123,
+          "cache_hits": 1,
+          "retries": 16,
+          "failures": 0
+        }
+      }
+    },
+    {
+      "start": "2026-11-25T10:53:11.752324+00:00",
+      "end": "2026-11-25T10:53:12.663063+00:00",
+      "counts": {
+        "ok": 3
+      },
+      "callers": {
+        "albert-gpt-oss-120b": {
+          "calls": 3,
+          "cache_hits": 0,
+          "retries": 0,
+          "failures": 0
+        },
+        "albert-gemma4-31b": {
+          "calls": 0,
+          "cache_hits": 0,
+          "retries": 0,
+          "failures": 0
+        },
+        "albert-deepseek-v4-flash": {
+          "calls": 0,
+          "cache_hits": 0,
+          "retries": 0,
+          "failures": 0
+        }
+      }
+    },
+    {
+      "start": "2026-11-25T12:18:58.967715+00:00",
+      "end": "2026-11-25T12:19:14.861922+00:00",
+      "counts": {
+        "ok": 4
+      },
+      "callers": {
+        "albert-gemma4-31b-think": {
+          "calls": 1,
+          "cache_hits": 1,
+          "retries": 0,
+          "failures": 0
+        },
+        "albert-deepseek-v4-flash-think": {
+          "calls": 1,
+          "cache_hits": 1,
+          "retries": 0,
+          "failures": 0
+        }
+      }
+    },
+    {
+      "start": "2026-11-25T13:01:31.198992+00:00",
+      "end": "2026-11-25T13:14:15.735390+00:00",
+      "counts": {
+        "ok": 316,
+        "api_error": 8
+      },
+      "callers": {
+        "albert-gpt-oss-120b": {
+          "calls": 170,
+          "cache_hits": 1,
+          "retries": 63,
+          "failures": 3
+        },
+        "albert-gemma4-31b": {
+          "calls": 149,
+          "cache_hits": 1,
+          "retries": 42,
+          "failures": 5
+        },
+        "albert-deepseek-v4-flash": {
+          "calls": 123,
+          "cache_hits": 1,
+          "retries": 16,
+          "failures": 0
+        }
+      }
+    },
+    {
+      "start": "2026-11-27T08:32:31.382820+00:00",
+      "end": "2026-11-27T09:40:10.784822+00:00",
+      "counts": {
+        "ok": 433,
+        "truncated": 2
+      },
+      "callers": {
+        "albert-gpt-oss-120b": {
+          "calls": 3,
+          "cache_hits": 0,
+          "retries": 0,
+          "failures": 0
+        },
+        "albert-gemma4-31b-think-low": {
+          "calls": 217,
+          "cache_hits": 2,
+          "retries": 3,
+          "failures": 0
+        },
+        "albert-deepseek-v4-flash-think-low": {
+          "calls": 216,
+          "cache_hits": 2,
+          "retries": 0,
+          "failures": 0
+        }
+      }
+    },
+    {
+      "start": "2026-11-27T10:04:57.537187+00:00",
+      "end": "2026-11-27T12:49:02.332439+00:00",
+      "counts": {
+        "ok": 323,
+        "timeout": 1
+      },
+      "callers": {
+        "albert-gpt-oss-120b": {
+          "calls": 107,
+          "cache_hits": 1,
+          "retries": 0,
+          "failures": 0
+        },
+        "albert-gemma4-31b-think-low": {
+          "calls": 125,
+          "cache_hits": 1,
+          "retries": 18,
+          "failures": 1
+        },
+        "albert-deepseek-v4-flash-think-low": {
+          "calls": 107,
+          "cache_hits": 1,
+          "retries": 0,
+          "failures": 0
+        }
+      }
+    }
+  ],
+  "status_counts": {
+    "ok": 2135,
+    "truncated": 2,
+    "timeout": 1
+  }
+}
