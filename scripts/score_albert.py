@@ -1,12 +1,20 @@
-"""Score the Albert Strategy A runs on the 108 paper tasks (run 1), with the paper's scoring."""
+"""Score the Albert Strategy A runs on the 108 paper tasks (run 1), with the paper's scoring.
+
+    .venv/bin/python scripts/score_albert.py zero_cypher_v3 zero_triples_v2          # thinking models only
+    .venv/bin/python scripts/score_albert.py --all zero_cypher_v3 zero_triples_v2    # + gemma/deepseek without thinking
+
+Each prompt is compared with `zero` on the same tasks (paired bootstrap), for the models that ran it."""
 import sys, numpy as np, pandas as pd
 from pathlib import Path
 sys.path.insert(0, "src")
 from evaluation import taskset as E
 
 BASELINE = "zero"
-VARIANTS = sys.argv[1:] or ["zero_cypher", "zero_cypher_v2"]
+ARGS = [a for a in sys.argv[1:] if a != "--all"]
+VARIANTS = ARGS or ["zero_cypher_v3", "zero_triples_v2"]
 MODELS = ["albert-gpt-oss-120b", "albert-gemma4-31b-think-low", "albert-deepseek-v4-flash-think-low"]   # thinking ON, effort low
+if "--all" in sys.argv:
+    MODELS += ["albert-gemma4-31b", "albert-deepseek-v4-flash"]   # thinking OFF (as in the paper)
 
 ts = Path("tasks/airports/v5_ctx_resampled108")
 tasks, truth = E.load_tasks(ts / "tasks.csv"), E.load_ground_truth(ts / "ground_truth.csv")
@@ -35,8 +43,10 @@ for other in VARIANTS:
     print(f"\nF1({other}) - F1({BASELINE}), paired bootstrap over the tasks:")
     for m, g in s.groupby("model"):
         piv = g.pivot_table(index="task_id", columns="variant", values="outcome", aggfunc="first")
+        if other not in piv or BASELINE not in piv:
+            continue
         z, o = piv[BASELINE].to_numpy(), piv[other].to_numpy()
         idx = rng.integers(0, len(z), (2000, len(z)))
         d = f1(o[idx]) - f1(z[idx])
-        print(f"  {m.replace('albert-', ''):20} {f1(o) - f1(z):+.3f}  95% [{np.percentile(d, 2.5):+.3f}, "
+        print(f"  {m.replace('albert-', ''):28} {f1(o) - f1(z):+.3f}  95% [{np.percentile(d, 2.5):+.3f}, "
               f"{np.percentile(d, 97.5):+.3f}]  P(better)={np.mean(d > 0):.2f}")

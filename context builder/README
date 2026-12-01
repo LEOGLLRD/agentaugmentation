@@ -45,10 +45,10 @@ Computes context(n) with node_context.context_elements. Each element is kept onc
 ## Outputs (the data/ and reports/ folders are created if missing)
 
 ### data/<Type>_context_selected_nodes.csv: 
-One row per node (rootId) and one column per property key. Each cell is a JSON list, because several elements can share a path (for example, all ROUTE_TO neighbours).
+One row per node (node_id) and one column per property key. Each cell is a JSON list, because several elements can share a path (for example, all ROUTE_TO neighbours).
 
 ### data/<Type>_context_long_selected_nodes.csv: 
-One row per node, context element and property, with the columns rootId, kind, elementId, path, hops, property, prop_key, value.
+One row per node, context element and property, with the columns node_id, kind, elementId, path, hops, property, prop_key, value.
 
 ### reports/<name>_n1_relationships.csv: 
 The cardinality of each source type, relationship and target type, and whether that relationship is followed as n:1.

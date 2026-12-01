@@ -67,6 +67,8 @@ scripts/run_noctx_b_lanes.sh
 scripts/merge_b_lanes.py
 scripts/football_b_failures.py
 
+meetings
+
 # Context builder geen and reports: kept locally, not shared
 context builder/data
 context builder/reports

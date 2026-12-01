@@ -237,7 +237,7 @@ def to_json(value: Any) -> str:
 def context_rows(graph: Graph, root: str, refs: List[ContextRef]):
     """Wide row (prop_key -> list of values) and long rows for one node."""
     root_id = neo4j_id(root)
-    wide: Dict[str, Any] = {"rootId": root_id}
+    wide: Dict[str, Any] = {"node_id": root_id}
     long_rows = []
     for ref in refs:
         element = graph.nodes[ref.element_id] if ref.kind == "node" else graph.edges[ref.element_id]
@@ -246,7 +246,7 @@ def context_rows(graph: Graph, root: str, refs: List[ContextRef]):
             key = prop_key(ref.path, name)
             wide.setdefault(key, []).append(value)
             long_rows.append({
-                "rootId": root_id,
+                "node_id": root_id,
                 "kind": ref.kind,
                 "elementId": neo4j_id(ref.element_id),
                 "path": ref.path,
@@ -256,7 +256,7 @@ def context_rows(graph: Graph, root: str, refs: List[ContextRef]):
                 "value": value if isinstance(value, (str, int, float, bool)) else to_json(value),
             })
     for key, values in wide.items():
-        if key != "rootId":
+        if key != "node_id":
             wide[key] = to_json(values)
     return wide, long_rows
 

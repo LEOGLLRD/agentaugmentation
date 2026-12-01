@@ -35,7 +35,8 @@ paper (tasks, parsing, scoring). Models run on the Albert API (DINUM, OpenAI-com
 - Custom prompts: `templates/custom/`. Add a new one to the three Albert configs as
   `- {id: ..., file: ..., output: csv}`.
 - Scoring: `.venv/bin/python scripts/score_albert.py <variant ids>`. It scores run 1 on the 108 tasks with the
-  thinking models, and reports a paired bootstrap of each variant against `zero`.
+  thinking models (`--all` adds gemma/deepseek without thinking), and reports a paired bootstrap of each variant
+  against `zero`.
 - Tests: `.venv/bin/python -m pytest -q tests`.
 
 ## Albert specifics

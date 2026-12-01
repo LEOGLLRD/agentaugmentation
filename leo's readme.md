@@ -44,6 +44,13 @@ one is not redone on the other.
 
 Useful filters: `--models a,b`, `--templates t1,t2`, `--limit N` (first N tasks), `--runs N`, `--task ID` (render).
 
+
+Compute the results : 
+
+```bash
+.venv/bin/python scripts/score_albert.py --all zero_cypher zero_cypher_v2 zero_cypher_v3 zero_triples_v2 | tee results_all_run1.txt
+```
+
 ## Albert API
 
 - Albert (DINUM) is OpenAI-compatible: the config uses `provider: openai` with
