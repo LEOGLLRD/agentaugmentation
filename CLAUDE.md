@@ -4,7 +4,7 @@ Work in progress: measure the impact of new prompts on Strategy A, with the rest
 paper (tasks, parsing, scoring). Models run on the Albert API (DINUM, OpenAI-compatible).
 
 ## Rules
-
+- Claude has access only to the project, and the claude's temp folder. If more acces needed, ask me.
 - Do not modify `src/strategy_a/runner.py`, `cli.py` or `config.py`.
 - Do not edit `paper_input()` or `render_known()` in `src/strategy_a/templates.py`: they write the input of the
   paper's prompts and of the `zero` baseline. New wordings go in template files (`PAPER_INPUT` and related sections).
@@ -41,7 +41,17 @@ paper (tasks, parsing, scoring). Models run on the Albert API (DINUM, OpenAI-com
   thinking models (`--all` adds gemma/deepseek without thinking), and reports a paired bootstrap of each variant
   against `zero`. `--no-ci` turns off every bootstrap: no "F1 95%" column (the slow part, ~8 s per model × prompt), and
   only the difference with `zero`, without its 95% range or `P(better)`. ~1 s instead of minutes.
+- Extended results: `.venv/bin/python scripts/extend_results.py [--dir PATH]` writes `results_extended.csv` next to
+  `results.csv` (one row per run: `g`, `h`, `prediction`, `outcome`, prompt text...). It's read-only on the run files,
+  and it's a snapshot: re-run it after new runs. Column definitions: the script's docstring.
 - Tests: `.venv/bin/python -m pytest -q tests`.
+- Property definitions (`{property_notes}`, in every template, `zero` included): `data/property_notes/airports.yaml`
+  has the original 6 and is used by all runs so far: don't change it. `airports.v2.yaml` (being written by the user,
+  2026-12-07) has a key for each of the 66 properties of the 243 tasks. It's used only by
+  `configs/strategy_a_v5_ctx_albert_think_108_notes_v2.yaml`, a copy of the think_108 config that writes to
+  `results/airports/v5_ctx/strategy_a_albert_notes_v2/`. `zero` must be run there too as the baseline. Score it with
+  `score_albert.py --dir results/airports/v5_ctx/strategy_a_albert_notes_v2 <prompts>`. An empty value in a notes
+  file stops every strategy-a command with a config error.
 
 ## Albert specifics
 
@@ -85,8 +95,7 @@ in the input format. The v3 text has typos ("# Identify", "enrichs", "Out only")
 
 ## Results so far (run 1 only, 108 tasks)
 
-- Full tables: `meetings/results_all_run1.md` (Markdown) and `meetings/results_all_run1.txt` (raw output of
-  `score_albert.py --all zero_cypher zero_cypher_v2 zero_cypher_v3 zero_triples_v2`).
+- Full tables: `score_albert.py --all zero_cypher zero_cypher_v2 zero_cypher_v3 zero_triples_v2`.
 - What has run on the 108 tasks, run 1:
 
   | Models | Prompts |
@@ -103,7 +112,7 @@ in the input format. The v3 text has typos ("# Identify", "enrichs", "Out only")
   - Thinking helps deepseek and hurts gemma on `zero` (0.288 to 0.205).
   - No prompt beats `zero` for gpt-oss.
   - `zero_lines` and `zero_lines_v2` (thinking ON, 2026-12-03): no clear effect for any model. v2 makes gemma and
-    deepseek answer more (fewer abstentions, more wrong answers). Table: `meetings/results_all_run.md`.
+    deepseek answer more (fewer abstentions, more wrong answers).
   - `zero_lines_v3` (2026-12-04, run on a server and imported): no clear effect either; deepseek +0.039, gemma +0.021,
     gpt-oss −0.081 (range [−0.167, +0.002], P(better) 0.03). 2 deepseek runs truncated.
 - Failed calls that are still in the results and count as abstentions:
@@ -158,7 +167,8 @@ in the input format. The v3 text has typos ("# Identify", "enrichs", "Out only")
 ## Notes
 
 - `leo's readme.md` is the user's own notes. Update it when the setup changes, but these rules don't depend on it.
-- `meetings/` holds the user's meeting notes and the result tables.
+- Committed files (`CLAUDE.md`, the readme, scripts...) must not mention anything git-ignored (see `.gitignore`),
+  such as the user's meeting notes folder.
 - The user wants short, direct answers. When they say "just answer" or "don't modify anything", only answer.
 - The user often asks in English, sometimes in French: answer in the language of the question.
 - In the shell, `rm` is aliased to `rm -i`.

@@ -1,0 +1,81 @@
+# Property definitions, v2 (started 2026-12-07): one per property of the airport tasks (66 = all of the 243 tasks).
+# Used by configs/strategy_a_v5_ctx_albert_think_108_notes_v2.yaml only. The original 6 stay in airports.yaml
+# (all runs so far). Shown in the prompts ({property_notes}) when the property is in H or G. Keyed by name only:
+# name, latitude and country are on several element types, so their definition must fit all of them.
+# Every key needs a value: an empty one stops every strategy-a command with a config error.
+commercial_flights: annual number of commercial flights at the airport (Eurostat airport statistics; European airports only)
+runways: Number of runways
+runwaysWidth: Width of the runways
+country: Country of the airport
+tz_database_timezone: IANA time zone
+runwaysLength: Length of the runways
+icao: ICAO code
+iata: Iata code of the airport if he has one
+altitude: elevation above mean sea level
+city: City of the airport
+latitude: Latitude of its representative point
+name: Name given to the entity
+longitude: Longitude of its representative point
+distCity: distance in metres between the airport and the centre of the city it serves, computed by the dataset authors
+source: data source of the airport record in OpenFlights (OurAirports, Legacy or User)
+type: kind of location in OpenFlights (airport, station, port or unknown)
+timezone: hours offset from UTC in standard time, as in OpenFlights (e.g. -5, 1, 5.5)
+dst: OpenFlights daylight saving time code (E Europe, A US/Canada, S South America, O Australia, Z New Zealand, N none, U unknown)
+
+# Country (context)
+labor_participation: Overall labor force participation rate of the adult population (%)
+currency_code: ISO 4217 currency code
+gasoline_price: Price of gas
+cpi: Consumer Price Index
+armed_forces: active armed forces personnel (headcount)
+cpi_change: year-over-year CPI inflation rate (%)
+unemployment: Overall unemployment rate of the population (%)
+tax_revenue: tax revenue as a share of GDP (%)
+minimum_wage: minimum wage in USD per hour
+country_code: ISO 3166-1 format country code
+region: "The continent of the country (ex: Europe, Asia...)"
+agricultural_land: The land in km2 of agricultural land
+birth_rate: Birth rate (%)
+education_tertiary: Gross enrollment ratio in tertiary education, expressed as a percentage of the population in the official age group corresponding to tertiary education. Includes students of all ages.
+fertility_rate: average number of births per woman (children per woman)
+health_expenditure: Percentage of total current healthcare expenditure paid directly by households, rather than covered by government or health insurance.
+land_area: land area in km2
+largest_city: Name of the largest city of the country
+life_expectancy: The average year of life duration (%)
+physicians: Overall physicians force rate (%)
+sub_region: The exact continent location of the country
+
+# Country, only in the 243 tasks
+alpha3: Three first letters of a country
+calling_code: international telephone calling code
+capital: Capital city of a country
+code: 2 first letter of the country
+forested_area: 2 first letter of the country 
+gdp: Gdp of a country
+infant_mortality: deaths of infants under age 1 per 1,000 live births
+iso_3166_2: Iso format code with 2 letters of a country
+language: Language of the country
+maternal_mortality: Maternal mortality ratio
+name2: The shortened name of a country
+region_code: UN M49 region code
+sub_region_code: UN M49 sub-region numeric code.
+total_tax_rate: Taxe rate of a country (%)
+
+# City (context; name and latitude are above, shared with Airport)
+accent_name: The name of the country with its native pronunciation (with accents)
+population: Total number of citizen
+countrycode: 2 first letter of the country name
+
+# ROUTE_TO relationship (flight routes)
+equipment: aircraft equipment type used on that route.
+distance: Distance between the 2 airport
+airline: Route operated by the airline with IATA code
+airline_id: Id of the airline
+duration: Time it takes to make the flight
+stops: Number of stops in made during a flight
+price: Price of the flight
+
+# PASSENGERS relationship
+nb_passengers: Number of passengers carried
+nb_seats: Number of seats
+year: information

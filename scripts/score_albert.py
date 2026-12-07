@@ -3,6 +3,7 @@
     .venv/bin/python scripts/score_albert.py zero_cypher_v3 zero_triples_v2          # thinking models only
     .venv/bin/python scripts/score_albert.py --all zero_cypher_v3 zero_triples_v2    # + gemma/deepseek without thinking
     .venv/bin/python scripts/score_albert.py --no-ci zero_lines                      # no bootstrap: no 95% ranges, no P(better) (fast)
+    .venv/bin/python scripts/score_albert.py --dir results/airports/v5_ctx/strategy_a_albert_notes_v2 zero_lines   # another results folder
 
 Each prompt is compared with `zero` on the same tasks (paired bootstrap), for the models that ran it."""
 import sys, numpy as np, pandas as pd
@@ -12,7 +13,14 @@ from evaluation import taskset as E
 
 BASELINE = "zero"
 FLAGS = {"--all", "--no-ci"}
-ARGS = [a for a in sys.argv[1:] if a not in FLAGS]
+# --dir PATH: the results folder to score (default: the main Albert one). The baseline zero is read from it too.
+argv = sys.argv[1:]
+RESULTS = Path("results/airports/v5_ctx/strategy_a_albert")
+if "--dir" in argv:
+    i = argv.index("--dir")
+    RESULTS = Path(argv[i + 1])
+    del argv[i:i + 2]
+ARGS = [a for a in argv if a not in FLAGS]
 # --no-ci: no bootstrap at all: no "F1 95%" column (the slow part, ~8 s per model x prompt), and the comparison
 # with zero gives only the difference, without its 95% range and P(better).
 CI = "--no-ci" not in sys.argv
@@ -23,7 +31,7 @@ if "--all" in sys.argv:
 
 ts = Path("tasks/airports/v5_ctx_resampled108")
 tasks, truth = E.load_tasks(ts / "tasks.csv"), E.load_ground_truth(ts / "ground_truth.csv")
-r = E.load_results(Path("results/airports/v5_ctx/strategy_a_albert"))
+r = E.load_results(RESULTS)
 r = r[r.task_id.isin(set(tasks.task_id)) & r.variant.isin([BASELINE] + VARIANTS) & r.model.isin(MODELS)
       & (r.run_index == 1)]
 s = E.score_runs(r, tasks, truth)

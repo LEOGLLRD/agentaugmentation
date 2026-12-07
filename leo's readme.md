@@ -60,6 +60,38 @@ Compute the results :
 .venv/bin/python scripts/score_albert.py --no-ci zero_lines     # no 95% ranges and no P(better): ~1 s instead of minutes
 ```
 
+Extended results (one row per run: given and hidden properties, prediction, outcome, prompt text). Writes
+`results_extended.csv` next to `results.csv`, and doesn't change `results.csv` or `runs.jsonl`. Re-run it after new
+runs. Columns:
+- `task_id`, `run_index`: the task and the run number (1, 2 or 3);
+- `g`: given properties, each with its name, value, type of the node or edge holding it (`Airport`, `City`,
+  `Country`, `ROUTE_TO`, `PASSENGERS`) and that element's id;
+- `h`: the hidden property to find, same format as `g`, with the true value (always 1, on the airport);
+- `prediction`: the model's value (`null` = no answer);
+- `outcome`: `correct`, `wrong` or `abstained`;
+- `variant`, `model`: the prompt id, the model id;
+- `status`: `ok`, `truncated`, `parse_error`, `api_error` or `timeout`;
+- `prompt`: the full text sent (SYSTEM part, then USER part).
+
+```bash
+.venv/bin/python scripts/extend_results.py
+.venv/bin/python scripts/extend_results.py --dir results/airports/v5_ctx/strategy_a_albert_notes_v2   # another results folder
+```
+
+### Property definitions v2
+
+`data/property_notes/airports.yaml` keeps the original 6 definitions (all runs so far use it: don't change it).
+The new definitions go in `data/property_notes/airports.v2.yaml` (one key per property, to fill in). They are used
+only by `configs/strategy_a_v5_ctx_albert_think_108_notes_v2.yaml`, a copy of the think_108 config with its own
+results folder `results/airports/v5_ctx/strategy_a_albert_notes_v2/`. Every prompt shows the definitions, so `zero`
+has to be run there too. While a definition is empty, every `strategy-a` command on that config stops with a config
+error.
+
+```bash
+.venv/bin/strategy-a run --config configs/strategy_a_v5_ctx_albert_think_108_notes_v2.yaml --templates zero,zero_cypher_v3 --runs 1
+.venv/bin/python scripts/score_albert.py --dir results/airports/v5_ctx/strategy_a_albert_notes_v2 zero_cypher_v3
+```
+
 ## Albert API
 
 - Albert is OpenAI-compatible: the config uses `provider: openai` with
