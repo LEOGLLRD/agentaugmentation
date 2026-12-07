@@ -19,10 +19,18 @@ Strategy A, as close as possible to the original pipeline. Everything else (task
 
 ## Running
 
-The environment is `.venv/` (made with `uv`), not `venv/` as in the main README. Install packages with
-`uv pip install --python .venv/bin/python <package>`.
+The environment is `.venv/` (made with `uv`), not `venv/` as in the main README. To set it up, from the repo root
+(no `uv.lock`: installed from `pyproject.toml`, in editable mode):
 
-In the README, `[...]` means "optional": never type the brackets.
+```bash
+uv venv .venv
+uv pip install --python .venv/bin/python -e ".[api,local,dev]"
+.venv/bin/strategy-a check --config configs/strategy_a_v5_ctx_albert_think_108.yaml    # to check the install
+```
+
+`api` has the `openai` SDK (needed for Albert), `tiktoken` and `ecologits`; `local` the tokenizers (and codecarbon);
+`dev` pytest. Add `agent` (Strategy B) or `reports` (notebooks) if needed. Install another package with
+`uv pip install --python .venv/bin/python <package>`.
 
 ```bash
 .venv/bin/strategy-a check  --config configs/strategy_a_v5_ctx_albert.yaml --ping     # key, models, templates
@@ -49,11 +57,12 @@ Compute the results :
 
 ```bash
 .venv/bin/python scripts/score_albert.py --all zero_cypher zero_cypher_v2 zero_cypher_v3 zero_triples_v2 | tee results_all_run1.txt
+.venv/bin/python scripts/score_albert.py --no-ci zero_lines     # no 95% ranges and no P(better): ~1 s instead of minutes
 ```
 
 ## Albert API
 
-- Albert (DINUM) is OpenAI-compatible: the config uses `provider: openai` with
+- Albert is OpenAI-compatible: the config uses `provider: openai` with
   `base_url: https://albert.api.etalab.gouv.fr/v1`. No Ollama is needed.
 - The key is read from `ALBERT_KEY`, exported in `~/.bashrc` (`api_key_env: ALBERT_KEY`). No `.env` needed for it.
 - Models (same as in the paper, except gpt-oss-20b, which Albert does not have; skipped for now):
@@ -227,3 +236,6 @@ an error. Tests: `.venv/bin/python -m pytest -q tests`.
 - Two different tasks can have exactly the same prompt (e.g. two French airports whose only given property is
   France's `labor_participation`): the second answer then comes from the cache. This is also true in the paper.
 - (After) Test running several times the runs --> Modify the score_albert.py script to use vote system.
+- (Idea) Add a tag to the models (e.g. `same_as: gemma-4-31b`): when the same model runs on two APIs under two ids
+  (each API has its own `base_url`, so its own id), the tag would say they are technically the same model, so that
+  scoring can pool or compare their runs.

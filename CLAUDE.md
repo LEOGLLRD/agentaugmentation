@@ -14,7 +14,10 @@ paper (tasks, parsing, scoring). Models run on the Albert API (DINUM, OpenAI-com
   model settings mean a new model id.
 - `.env.example` is tracked by git and stays the template (`NEO4J_PASSWORD=change-me`). Real passwords live only in
   `.env` (git-ignored, loaded by the CLIs). Never write a real password into `.env.example`.
-- The Albert key is in the `ALBERT_KEY` env var. Never write it into files or outputs.
+- The Albert key is in the `ALBERT_KEY` env var. Never write it into files or outputs. A second Albert account's
+  key is in `ALBERT_KEY_2`, used by gpt-oss and deepseek in the think_108 config (`api_key_env` per model;
+  gemma has `ALBERT_KEY` alone, with `max_concurrency: 8`). The key is not part
+  of the cache key and doesn't change answers, so the model id stays the same.
 - The user runs long commands (`strategy-a run`) in their own terminal: give them the command, do not start the run.
   Short checks (`strategy-a check`, `render`, scoring) are fine to run.
 
@@ -36,7 +39,8 @@ paper (tasks, parsing, scoring). Models run on the Albert API (DINUM, OpenAI-com
   `- {id: ..., file: ..., output: csv}`.
 - Scoring: `.venv/bin/python scripts/score_albert.py <variant ids>`. It scores run 1 on the 108 tasks with the
   thinking models (`--all` adds gemma/deepseek without thinking), and reports a paired bootstrap of each variant
-  against `zero`.
+  against `zero`. `--no-ci` turns off every bootstrap: no "F1 95%" column (the slow part, ~8 s per model × prompt), and
+  only the difference with `zero`, without its 95% range or `P(better)`. ~1 s instead of minutes.
 - Tests: `.venv/bin/python -m pytest -q tests`.
 
 ## Albert specifics
@@ -59,7 +63,102 @@ paper (tasks, parsing, scoring). Models run on the Albert API (DINUM, OpenAI-com
 - The runner prints progress only every 100 runs. To see progress, count rows in `results.csv`.
 - gpt-oss-20b is not on Albert (skipped).
 
+## Prompts so far
+
+All in `templates/custom/`, and all in the three Albert configs. Each variant id maps to a file: `zero_cypher_v3` is
+`zero_cypher.v3.txt`.
+
+| Variant id | Input written as | SYSTEM text |
+|---|---|---|
+| `zero` | the paper's input (`templates/figure2/zero.v2.txt`) | the paper's (baseline) |
+| `zero_entityinfo`, `zero_lines` | the paper's format with another wording / one line per property | the paper's |
+| `zero_cypher` (v1) | Cypher patterns | the paper's |
+| `zero_cypher_v2` | Cypher | the paper's, adapted to Cypher |
+| `zero_cypher_v3` | Cypher | simplified (no rule 3, "Cypher like structure"); written by the user |
+| `zero_triples` (v1) | (subject, predicate, object) triples | the paper's |
+| `zero_triples_v2` | triples | the v3 text with "Cypher" replaced by triples |
+| `zero_lines_v2` | one line per property (as `zero_lines`) | the paper's without the entity class in rule 1 and without rule 3; written by the user |
+| `zero_lines_v3` | one line per property | v2 with rule 1 "passed by the user in the USER part", rule 2 "Do your best to find the value", and no "related only to properties of nodes" line; written by the user |
+
+Within each format, only the SYSTEM text differs between versions. `zero_cypher_v3` and `zero_triples_v2` differ only
+in the input format. The v3 text has typos ("# Identify", "enrichs", "Out only"); they were kept on purpose.
+
+## Results so far (run 1 only, 108 tasks)
+
+- Full tables: `meetings/results_all_run1.md` (Markdown) and `meetings/results_all_run1.txt` (raw output of
+  `score_albert.py --all zero_cypher zero_cypher_v2 zero_cypher_v3 zero_triples_v2`).
+- What has run on the 108 tasks, run 1:
+
+  | Models | Prompts |
+  |---|---|
+  | thinking ON (gpt-oss, gemma, deepseek) | `zero`, `zero_cypher_v3`, `zero_triples_v2` (gpt-oss also has v1/v2) |
+  | gemma/deepseek with thinking OFF | `zero`, `zero_cypher`, `zero_cypher_v2`, `zero_cypher_v3` |
+
+  Not run yet: `zero_triples` v1 on the 108 tasks; Cypher v1/v2 with thinking ON; runs 2 and 3.
+- Main findings:
+  - The only clear gain over `zero` is deepseek with thinking ON on `zero_cypher_v3`: F1 0.311 vs 0.213. The paired
+    95% range is [+0.006, +0.197], just above 0.
+  - With thinking ON, `zero_triples_v2` doesn't help deepseek (0.241). So the gain seems to come from the Cypher
+    format, not from the new SYSTEM text.
+  - Thinking helps deepseek and hurts gemma on `zero` (0.288 to 0.205).
+  - No prompt beats `zero` for gpt-oss.
+  - `zero_lines` and `zero_lines_v2` (thinking ON, 2026-12-03): no clear effect for any model. v2 makes gemma and
+    deepseek answer more (fewer abstentions, more wrong answers). Table: `meetings/results_all_run.md`.
+  - `zero_lines_v3` (2026-12-04, run on a server and imported): no clear effect either; deepseek +0.039, gemma +0.021,
+    gpt-oss −0.081 (range [−0.167, +0.002], P(better) 0.03). 2 deepseek runs truncated.
+- Failed calls that are still in the results and count as abstentions:
+  - 2 truncated: deepseek-think-low, `zero_cypher_v3`;
+  - 1 timeout: gemma-think-low, `zero_triples_v2`;
+  - 5 missing rows: gemma without thinking, `zero_cypher_v3`.
+- 91 old runs on `zero` from a first thinking test sit in the results under the `-think` ids (no `-low`). They are
+  not used in any table.
+- Next steps the user may ask for:
+  - 3 runs, as in the paper;
+  - then voted scoring: `evaluation.taskset.score_voted` exists, and `score_albert.py` would need to drop its
+    `run_index == 1` filter and call it.
+
+## Scoring details (to explain results correctly)
+
+- `scripts/score_albert.py` scores each run on its own, not the paper's vote over 3 runs. The F1 is 2c / (2c + 2w + a),
+  as in `evaluation.taskset.metrics`.
+- "F1 95%" comes from the repo's own `taskset.bootstrap`: tasks are drawn again with repeats, 1000 times.
+- The comparison with `zero` (the difference, its 95% range and `P(better)`) was added in `score_albert.py`. It's a
+  paired bootstrap over the same tasks, and is not in the paper.
+- The 108 tasks are ids from `data/new-diff-airports_ressampled.csv` (with `newDiffMeasure` and `isUnique`),
+  picked by the paper's authors out of the 243 of `tasks/airports/v5_ctx`. Those 243 form a balanced grid: node
+  centrality × H stratum × G stratum × |G| in {1, 3, 5}, 3 tasks per cell. The code that picked the 108 is not in the
+  repo.
+
+## Parallelizing (discussed, not done)
+
+- The runner already calls the models in parallel, with `max_concurrency` workers per model (2 now). Raising it is
+  the easy speed-up, and it doesn't change answers, so no new model id is needed. Watch for more `api_error`.
+- Several keys for the same model: one process per key, each on its own task subset, with its own `output_dir` and
+  `cache_dir`, then merge the `results.csv` and `runs.jsonl` files. Never let two processes write to the same
+  results folder.
+- Don't mix providers (Albert/Ollama) for the same model: it's not the same model build, and the thinking switch
+  differs.
+
+## Context builder (`context builder/`)
+
+- `build_context_by_ids.py` exports context(n) from Neo4j to `context builder/data/*_context[_long]_selected_nodes.csv`.
+  These files are git-ignored.
+- Usage: run from `context builder/`, with Neo4j stopped first (the script starts and stops the DBMS itself):
+
+  ```bash
+  ../.venv/bin/python build_context_by_ids.py configs/airports.json --node-ids configs/airportsnodes_ids.txt --max-hops 3
+  ```
+
+  It covers 52,944 nodes and takes ~1.5 min.
+- The root column is `node_id` (renamed from `rootId` on 2026-12-01; the data was checked identical).
+  `data/Airport_context_selected_nodes.zip` still has the old `rootId` header.
+- `context builder/configs/airports.json` and `soccer.json` contain the Neo4j password, and were pushed to `origin`
+  (commit 2db5895). The user accepts this (2026-12-02): it's a local test DB. Nothing to fix.
+
 ## Notes
 
 - `leo's readme.md` is the user's own notes. Update it when the setup changes, but these rules don't depend on it.
+- `meetings/` holds the user's meeting notes and the result tables.
+- The user wants short, direct answers. When they say "just answer" or "don't modify anything", only answer.
+- The user often asks in English, sometimes in French: answer in the language of the question.
 - In the shell, `rm` is aliased to `rm -i`.

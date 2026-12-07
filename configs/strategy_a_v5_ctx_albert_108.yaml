@@ -24,6 +24,8 @@ templates:
   # A new wording = a new file (name.v2.txt) and a new id: finished runs are skipped by (task, model, id, run).
   - {id: zero_entityinfo, file: templates/custom/zero_entityinfo.v1.txt, output: csv}
   - {id: zero_lines, file: templates/custom/zero_lines.v1.txt, output: csv}
+  - {id: zero_lines_v2, file: templates/custom/zero_lines.v2.txt, output: csv}
+  - {id: zero_lines_v3, file: templates/custom/zero_lines.v3.txt, output: csv}
   - {id: zero_cypher, file: templates/custom/zero_cypher.v1.txt, output: csv}
   - {id: zero_cypher_v2, file: templates/custom/zero_cypher.v2.txt, output: csv}   # SYSTEM text adapted to Cypher
   - {id: zero_cypher_v3, file: templates/custom/zero_cypher.v3.txt, output: csv}
