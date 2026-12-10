@@ -4,13 +4,16 @@
     .venv/bin/python scripts/extend_results.py --dir results/airports/v5_ctx/strategy_a_albert_notes_v2
 
 Columns:
-  task_id, run_index, variant, model, status,
-  g: given properties, JSON list of {property, value, type, element_id}. type = the node label or edge type holding
-     the property (Airport, City, Country, ROUTE_TO, PASSENGERS); element_id = its Neo4j id (the node id when it is
-     the node itself),
+  task_id, run_index, strategy (the prompt id, called variant in results.csv), model, status,
+  g_own: given properties of the task's own node (origin "node"), JSON list of {property, value, type, element_id}.
+     type = the node label or edge type holding the property (Airport, City, Country, ROUTE_TO, PASSENGERS);
+     element_id = its Neo4j id (here the node id),
+  g_context: given properties from the context (origin "context": other nodes and edges around it), same format;
+     element_id is then the Neo4j id of that other node or edge. [] when there are none,
   h: hidden properties, same format, with the true value (always 1 property, on the node itself, in these tasks),
   prediction: JSON {property: predicted value} (null = no answer),
-  outcome: correct | wrong | abstained, with the same scoring as score_albert.py (several hidden properties would
+  outcome: correct | wrong | abstained, with the same scoring as score_albert.py, or system_stop when the run was
+     cut off by the token limit (status truncated; score_albert.py counts it as abstained) (several hidden properties would
      give a JSON list, in the order of h),
   prompt: the prompt sent, "SYSTEM:\\n...\\n\\nUSER:\\n..." (from runs.jsonl).
 Reads results.csv and runs.jsonl, and changes neither. Tasks come from tasks/airports/v5_ctx (the 243, which include
@@ -53,9 +56,13 @@ def clean(v):
 
 dump = lambda d: json.dumps(d, ensure_ascii=False, default=str)
 task = tasks.set_index("task_id")
-given = {tid: dump([{"property": p["property_name"], "value": p.get("value"), "type": p["element_type"],
-                     "element_id": p.get("element_id", "")} for p in json.loads(g)])
-         for tid, g in task.G.items()}
+def given(g, origin):
+    return dump([{"property": p["property_name"], "value": p.get("value"), "type": p["element_type"],
+                  "element_id": p.get("element_id", "")} for p in json.loads(g) if p["origin"] == origin])
+
+
+g_own = {tid: given(g, "node") for tid, g in task.G.items()}
+g_context = {tid: given(g, "context") for tid, g in task.G.items()}
 # hidden properties are on the node itself (origin "node"): their element id is the node id
 hidden = {tid: dump([{"property": p["property_name"], "value": decode(raw_truth.get((tid, p["prop_key"]))),
                       "type": p["element_type"], "element_id": p.get("element_id", task.node_id[tid])}
@@ -67,12 +74,15 @@ scored = {k: {"prediction": dump({x.property: clean(x.answer) for x in grp.itert
 
 out = r[key + ["status"]].copy()
 keys = list(out[key].itertuples(index=False, name=None))
-out["g"] = out.task_id.map(given)
+out["g_own"] = out.task_id.map(g_own)
+out["g_context"] = out.task_id.map(g_context)
 out["h"] = out.task_id.map(hidden)
 for c in ["prediction", "outcome"]:
     out[c] = [scored[k][c] if k in scored else "" for k in keys]
+out.loc[out.status == "truncated", "outcome"] = "system_stop"  # cut off by max_tokens, not the model's choice
 out["prompt"] = [prompts.get(k, "") for k in keys]
-cols = ["task_id", "run_index", "g", "h", "prediction", "outcome", "variant", "model", "status",
+out = out.rename(columns={"variant": "strategy"})
+cols = ["task_id", "run_index", "g_own", "g_context", "h", "prediction", "outcome", "strategy", "model", "status",
         "prompt"]
 dest = RESULTS / "results_extended.csv"
 out[cols].to_csv(dest, index=False)

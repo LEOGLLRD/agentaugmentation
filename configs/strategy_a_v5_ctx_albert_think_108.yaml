@@ -50,7 +50,9 @@ models:
   # - Thinking can go past 4096 tokens (deepseek: ~40% of runs), hence max_tokens 16384 for gemma and deepseek.
   - id: albert-gpt-oss-120b
     model: gpt-oss-120b
-    params: {extra: {reasoning_effort: low}}
+    # max_tokens 16384 as the 2 others (2026-12-08). Same model id: gpt-oss never went past 532 output tokens
+    # (1836 runs, 0 truncated), so the 4096 limit was never reached and answers are not affected.
+    params: {max_tokens: 16384, extra: {reasoning_effort: low}}
     api_key_env: ALBERT_KEY_2
   - id: albert-gemma4-31b-think-low
     model: gemma-4-31b-it
@@ -58,5 +60,5 @@ models:
     max_concurrency: 8
   - id: albert-deepseek-v4-flash-think-low
     model: deepseek-v4-flash-0731
-    api_key_env: ALBERT_KEY_2   # 2nd Albert account
+    api_key_env: ALBERT_KEY_3   # 2nd Albert account
     params: {max_tokens: 16384, extra: {reasoning_effort: low, extra_body: {chat_template_kwargs: {thinking: true}}}}

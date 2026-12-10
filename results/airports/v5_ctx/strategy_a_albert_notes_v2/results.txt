@@ -1,0 +1,73 @@
+                      model          prompt   n  correct  wrong  abst    F1  precision  abst_rate
+deepseek-v4-flash-think-low            zero 108       15     17    76 0.214      0.469      0.704
+deepseek-v4-flash-think-low     zero_cypher 108       19     17    72 0.264      0.528      0.667
+deepseek-v4-flash-think-low  zero_cypher_v2 108       18     12    78 0.261      0.600      0.722
+deepseek-v4-flash-think-low  zero_cypher_v3 108       18     24    66 0.240      0.429      0.611
+deepseek-v4-flash-think-low      zero_lines 108       19     20    69 0.259      0.487      0.639
+deepseek-v4-flash-think-low   zero_lines_v2 108       19     23    66 0.253      0.452      0.611
+deepseek-v4-flash-think-low   zero_lines_v3 108       20     16    72 0.278      0.556      0.667
+deepseek-v4-flash-think-low    zero_triples 108       18     17    73 0.252      0.514      0.676
+deepseek-v4-flash-think-low zero_triples_v2 108       16     12    80 0.235      0.571      0.741
+       gemma4-31b-think-low            zero 108       19     19    70 0.260      0.500      0.648
+       gemma4-31b-think-low     zero_cypher 108       18     28    62 0.234      0.391      0.574
+       gemma4-31b-think-low  zero_cypher_v2 108       20     24    64 0.263      0.455      0.593
+       gemma4-31b-think-low  zero_cypher_v3 108       21     32    55 0.261      0.396      0.509
+       gemma4-31b-think-low      zero_lines 108       19     33    56 0.238      0.365      0.519
+       gemma4-31b-think-low   zero_lines_v2 108       22     36    50 0.265      0.379      0.463
+       gemma4-31b-think-low   zero_lines_v3 108       22     36    50 0.265      0.379      0.463
+       gemma4-31b-think-low    zero_triples 108       19     37    52 0.232      0.339      0.481
+       gemma4-31b-think-low zero_triples_v2 108       19     25    64 0.250      0.432      0.593
+               gpt-oss-120b            zero 108       18     13    77 0.259      0.581      0.713
+               gpt-oss-120b     zero_cypher 108       13     21    74 0.183      0.382      0.685
+               gpt-oss-120b  zero_cypher_v2 108       14     16    78 0.203      0.467      0.722
+               gpt-oss-120b  zero_cypher_v3 108       14     19    75 0.199      0.424      0.694
+               gpt-oss-120b      zero_lines 108       16     19    73 0.224      0.457      0.676
+               gpt-oss-120b   zero_lines_v2 108       14     17    77 0.201      0.452      0.713
+               gpt-oss-120b   zero_lines_v3 108       15     15    78 0.217      0.500      0.722
+               gpt-oss-120b    zero_triples 108       18     12    78 0.261      0.600      0.722
+               gpt-oss-120b zero_triples_v2 108       17     15    76 0.243      0.531      0.704
+
+F1(zero) - F1(zero):
+  deepseek-v4-flash-think-low  +0.000
+  gemma4-31b-think-low         +0.000
+  gpt-oss-120b                 +0.000
+
+F1(zero_cypher) - F1(zero):
+  deepseek-v4-flash-think-low  +0.050
+  gemma4-31b-think-low         -0.027
+  gpt-oss-120b                 -0.076
+
+F1(zero_cypher_v2) - F1(zero):
+  deepseek-v4-flash-think-low  +0.047
+  gemma4-31b-think-low         +0.003
+  gpt-oss-120b                 -0.056
+
+F1(zero_cypher_v3) - F1(zero):
+  deepseek-v4-flash-think-low  +0.026
+  gemma4-31b-think-low         +0.001
+  gpt-oss-120b                 -0.060
+
+F1(zero_lines) - F1(zero):
+  deepseek-v4-flash-think-low  +0.044
+  gemma4-31b-think-low         -0.023
+  gpt-oss-120b                 -0.035
+
+F1(zero_lines_v2) - F1(zero):
+  deepseek-v4-flash-think-low  +0.039
+  gemma4-31b-think-low         +0.005
+  gpt-oss-120b                 -0.058
+
+F1(zero_lines_v3) - F1(zero):
+  deepseek-v4-flash-think-low  +0.063
+  gemma4-31b-think-low         +0.005
+  gpt-oss-120b                 -0.042
+
+F1(zero_triples) - F1(zero):
+  deepseek-v4-flash-think-low  +0.037
+  gemma4-31b-think-low         -0.029
+  gpt-oss-120b                 +0.002
+
+F1(zero_triples_v2) - F1(zero):
+  deepseek-v4-flash-think-low  +0.021
+  gemma4-31b-think-low         -0.010
+  gpt-oss-120b                 -0.016

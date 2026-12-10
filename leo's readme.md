@@ -52,6 +52,13 @@ one is not redone on the other.
 
 Useful filters: `--models a,b`, `--templates t1,t2`, `--limit N` (first N tasks), `--runs N`, `--task ID` (render).
 
+To see the progress on a distant server once the script is launched (number of runs done so far; use the
+`output_dir` of the config that runs):
+
+```bash
+tail -n +2 results/airports/v5_ctx/strategy_a_albert_notes_v2/results.csv | wc -l
+```
+
 
 Compute the results : 
 
@@ -60,22 +67,79 @@ Compute the results :
 .venv/bin/python scripts/score_albert.py --no-ci zero_lines     # no 95% ranges and no P(better): ~1 s instead of minutes
 ```
 
+How the scores are computed (`metrics()` in `src/evaluation/taskset.py`; every script uses the same formulas). Each
+run's answer for the hidden property gets one outcome:
+- `correct`: the value matches the true value (`matches_standard` in `src/evaluation/dolap.py`: numbers within a
+  tolerance, a lone coordinate within ±0.1, `location` under 10 km, text overlapping both ways);
+- `wrong`: a value was given but doesn't match;
+- `abstained`: no value (`null`, or a marker like "unknown"). Runs with no answer count here too: truncated runs
+  (`system_stop` in the extended results) and failed calls (`api_error`, `timeout`).
+
+With c correct, w wrong, a abstained and n = c + w + a (108 tasks, 1 hidden property each, run 1 only):
+- precision = c / (c + w): only the answers given, abstentions left out;
+- recall = c / n: an abstention counts as a miss, like a wrong answer;
+- F1 = 2PR / (P + R) = 2c / (2c + 2w + a).
+
+A correct answer is a true positive. An abstention is a false negative. A wrong answer is both a false negative (the
+value wasn't found) and a false positive (a wrong value was given), so in F1 it costs twice as much as an abstention.
+Each run is scored on its own (no vote over the 3 runs as in the paper).
+
 Extended results (one row per run: given and hidden properties, prediction, outcome, prompt text). Writes
 `results_extended.csv` next to `results.csv`, and doesn't change `results.csv` or `runs.jsonl`. Re-run it after new
 runs. Columns:
 - `task_id`, `run_index`: the task and the run number (1, 2 or 3);
-- `g`: given properties, each with its name, value, type of the node or edge holding it (`Airport`, `City`,
-  `Country`, `ROUTE_TO`, `PASSENGERS`) and that element's id;
-- `h`: the hidden property to find, same format as `g`, with the true value (always 1, on the airport);
+- `g_own`: given properties of the airport itself, each with its name, value, type of the node or edge holding it
+  (`Airport`, `City`, `Country`, `ROUTE_TO`, `PASSENGERS`) and that element's id;
+- `g_context`: given properties from the context (other nodes and edges around the airport), same format;
+- `h`: the hidden property to find, same format, with the true value (always 1, on the airport);
 - `prediction`: the model's value (`null` = no answer);
-- `outcome`: `correct`, `wrong` or `abstained`;
-- `variant`, `model`: the prompt id, the model id;
+- `outcome`: `correct`, `wrong`, `abstained`, or `system_stop` when the run was cut off by the token limit (status
+  `truncated`). `system_stop` is only in this file: `score_albert.py` still counts these runs as `abstained`;
+- `strategy`, `model`: the prompt id (only this file renames it: `results.csv` still calls it `variant`), the model id;
 - `status`: `ok`, `truncated`, `parse_error`, `api_error` or `timeout`;
 - `prompt`: the full text sent (SYSTEM part, then USER part).
 
 ```bash
 .venv/bin/python scripts/extend_results.py
 .venv/bin/python scripts/extend_results.py --dir results/airports/v5_ctx/strategy_a_albert_notes_v2   # another results folder
+```
+
+Figures from the extended results (run `extend_results.py` first). Same selection as `score_albert.py`: 108 tasks,
+run 1, thinking models (`--all` adds the 2 without thinking). Writes in `<results folder>/figures/`:
+- `f1.png`: F1 and precision per prompt (2 bars), one panel per model, dashed / dotted lines = F1 / precision on
+  `zero`. Precision = c / (c + w), on answered tasks only. Same F1 and precision as `score_albert.py`. The F1 label
+  gives the share of failed calls; "all calls failed" means nothing to score;
+- `outcomes.png`: share of correct / wrong / abstained / system_stop / failed call (`api_error` or `timeout`).
+
+Every figure script (this one and the 2 compare scripts below) also writes a `.svg` next to each `.png`: a vector
+image, sharp at any size in PowerPoint (Insert > Pictures).
+
+```bash
+.venv/bin/python scripts/plot_results.py                                   # every prompt
+.venv/bin/python scripts/plot_results.py zero zero_cypher_v3 zero_lines_v3 # only these prompts
+.venv/bin/python scripts/plot_results.py --dir results/airports/v5_ctx/strategy_a_albert_notes_v2
+```
+
+Compare 2 results folders (2 configs), from their extended results (run `extend_results.py` on both first). Paired on
+the same tasks, for the model x prompt pairs both folders have. Prints a table: F1 of A and B and the difference
+(B - A); the same F1 on the tasks where both runs succeeded (`_ok` columns: failed calls on one side don't bias it);
+precision; share of failed calls. Writes the figure `<B>/figures/compare_<A folder name>.png` (F1 on top, precision
+below), and the 2 parts alone: `compare_<A folder name>_f1.png`, `compare_<A folder name>_precision.png`.
+
+```bash
+.venv/bin/python scripts/compare_results.py results/airports/v5_ctx/strategy_a_albert results/airports/v5_ctx/strategy_a_albert_notes_v2
+.venv/bin/python scripts/compare_results.py <A> <B> zero zero_lines_v3   # only these prompts; --all adds the models without thinking
+.venv/bin/python scripts/compare_results.py <A> <B> --name-a "old definitions" --name-b "new definitions"   # names shown instead of the folder names
+```
+
+Compare the outcomes of 2 results folders (same selection and options as `compare_results.py`, `--name-a/--name-b`
+included). Prints the count of
+each outcome (correct, wrong, abstained, system_stop, failed call) in A and B and the difference, then what happened
+to each task from A to B (kept correct, gained, lost, other change, unchanged). Writes the figure
+`<B>/figures/compare_outcomes_<A folder name>.png` (outcome shares, A bar above B bar).
+
+```bash
+.venv/bin/python scripts/compare_outcomes.py results/airports/v5_ctx/strategy_a_albert results/airports/v5_ctx/strategy_a_albert_notes_v2
 ```
 
 ### Property definitions v2
