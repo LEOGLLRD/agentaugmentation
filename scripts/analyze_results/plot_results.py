@@ -6,6 +6,7 @@
     .venv/bin/python scripts/analyze_results/plot_results.py --all  # + models without thinking
     .venv/bin/python scripts/analyze_results/plot_results.py --dir FOLDER --split 5  # diff <= 5 and diff > 5 apart
     .venv/bin/python scripts/analyze_results/plot_results.py --dir FOLDER --split 0,3,6  # <= 0, 0 to 3, 3 to 6, > 6
+    .venv/bin/python scripts/analyze_results/plot_results.py --dir FOLDER --split each  # one group per value of diff
 
 Only run 1 is used. In a folder with paper tasks, the selection is the same as in score_albert.py: the 108 tasks and
 the thinking models (--all adds the 2 without thinking). In a folder with other tasks: all its tasks.
@@ -19,7 +20,9 @@ Writes in `<dir>/figures/` (.png + .svg):
   are shown apart from the real abstentions.
 
 With --split (one value or several, separated by commas), the tasks are grouped by their `diff`; a task equal to a
-value goes in the group below it. Each group has its own 2 figures (f1_diff_le5, f1_diff_gt5, f1_diff_0to3...), plus:
+value goes in the group below it. `--split each` makes one group per exact value instead, for the task sets with a few
+values set by hand (easy / medium / hard). Each group has its own 2 figures (f1_diff_le5, f1_diff_gt5, f1_diff_0to3...,
+or f1_diff_0, f1_diff_5... with `each`), plus:
 - overview_diff: share of each outcome per model, one panel per group, all strategies together.
 A group without any correct answer has no f1 figure (all 0). Tasks without a diff are left out of the split figures
 (their number is printed).
@@ -77,11 +80,13 @@ class Layout:
 
 # --- Options and data ---
 def split_values(text):
-    """'0,3,6' -> [0.0, 3.0, 6.0]"""
+    """'0,3,6' -> [0.0, 3.0, 6.0]. 'each' (one group per value of diff) is kept as it is."""
+    if text == "each":
+        return text
     try:
         return sorted({float(value) for value in text.split(",")})
     except ValueError:
-        raise argparse.ArgumentTypeError("one or several values separated by commas, e.g. 5 or 0,3,6") from None
+        raise argparse.ArgumentTypeError("'each', or values separated by commas, e.g. 5 or 0,3,6") from None
 
 
 def read_options():
@@ -89,7 +94,8 @@ def read_options():
     parser.add_argument("strategies", nargs="*", help="strategies to draw (default: all)")
     parser.add_argument("--dir", type=Path, default=DEFAULT_FOLDER, help="results folder")
     parser.add_argument("--all", action="store_true", help="add gemma and deepseek without thinking")
-    parser.add_argument("--split", type=split_values, default=[], help="values of diff where the tasks are split")
+    parser.add_argument("--split", type=split_values, default=[],
+                        help="values of diff where the tasks are split, or 'each': one group per value")
     return parser.parse_intermixed_args()   # strategies can be before and after the options
 
 
@@ -138,7 +144,12 @@ def make_layout(folder, runs, models):
     return Layout(folder / "figures", models, strategies, baseline)
 
 
-def split_by_diff(runs, values):
+def groups_per_value(runs):
+    """[(file suffix, title, runs)], one per exact value of diff."""
+    return [(f"{value:g}", f"diff = {value:g}", group) for value, group in runs.groupby("diff")]
+
+
+def groups_between(runs, values):
     """[(file suffix, title, runs)], one per group: <= first value, between two values, > last value."""
     limits = [-np.inf, *values, np.inf]
     groups = []
@@ -150,7 +161,14 @@ def split_by_diff(runs, values):
         else:
             suffix, title = f"{low:g}to{high:g}", f"{low:g} < diff ≤ {high:g}"
 
-        group = runs[(runs["diff"] > low) & (runs["diff"] <= high)]
+        groups.append((suffix, title, runs[(runs["diff"] > low) & (runs["diff"] <= high)]))
+    return groups
+
+
+def split_by_diff(runs, split):
+    """[(file suffix, title, runs)] for the groups that have tasks. split = the value of --split."""
+    groups = []
+    for suffix, title, group in groups_per_value(runs) if split == "each" else groups_between(runs, split):
         print(f"{title}: {group.task_id.nunique()} tasks" + (", no figure" if group.empty else ""))
         if not group.empty:
             groups.append((f"_diff_{suffix}", title, group))
@@ -324,9 +342,9 @@ def plot_overview(groups, layout):
     finish_figure(fig, layout.folder / "overview_diff", title, outcome_legend(present), len(present), bottom=0.1)
 
 
-def plot_split_figures(runs, layout, values):
+def plot_split_figures(runs, layout, split):
     """The figures of each group of diff, then the overview. Returns the names of the files."""
-    groups = split_by_diff(runs, values)
+    groups = split_by_diff(runs, split)
     if not groups:
         sys.exit("No task has a diff: nothing to plot.")
 

@@ -1,0 +1,794 @@
+{
+  "strategy": "A",
+  "task_set_version": "airports-easy-medium-hard-30",
+  "tasks_file": {
+    "path": "tasks/airports/easy_medium_hard_30/tasks.csv",
+    "sha256": "895e3a0840cb85ad3214d0b55d4bda220d3050a21625e94361262430b82e20df"
+  },
+  "examples_file": null,
+  "templates": {
+    "zero_v0": {
+      "file": "/home/lgaillard/doc/topol/wp4/agentaugmentation/agentaugmentation/templates/renamed/zero_v0.txt",
+      "sha256": "e12c8ef022cb2acc2a0ff39742e6bb64f0636956645474d9ecd43c3a6ef827d7"
+    },
+    "zero_v1": {
+      "file": "/home/lgaillard/doc/topol/wp4/agentaugmentation/agentaugmentation/templates/renamed/zero_v1.txt",
+      "sha256": "a89ba65ad334d5bb28734faed3ff44d9a94deb100742f789b7d081eaede0a323"
+    },
+    "zero_v2": {
+      "file": "/home/lgaillard/doc/topol/wp4/agentaugmentation/agentaugmentation/templates/renamed/zero_v2.txt",
+      "sha256": "ca01802c0e81af7a58e8a6fa570dd2a5d789d587bdd2f0ab84ddacf1135598f0"
+    },
+    "zero_v0_cypher_v0": {
+      "file": "/home/lgaillard/doc/topol/wp4/agentaugmentation/agentaugmentation/templates/renamed/zero_v0_cypher_v0.txt",
+      "sha256": "bc76496f35619017c3b95f498b229ddfae3bd7bed1ac8263434b3fbd88ee1b49"
+    },
+    "zero_v1_cypher_v0": {
+      "file": "/home/lgaillard/doc/topol/wp4/agentaugmentation/agentaugmentation/templates/renamed/zero_v1_cypher_v0.txt",
+      "sha256": "1e0dd2399b4536df3609c61411e5ba1ae9a4c1545491efca753a163072234c7b"
+    },
+    "zero_v2_cypher_v0": {
+      "file": "/home/lgaillard/doc/topol/wp4/agentaugmentation/agentaugmentation/templates/renamed/zero_v2_cypher_v0.txt",
+      "sha256": "c4d21b426603ebaf761490cda6be429fcb67094931e62d9b82d54012704ce514"
+    },
+    "zero_v0_cypher_v1": {
+      "file": "/home/lgaillard/doc/topol/wp4/agentaugmentation/agentaugmentation/templates/renamed/zero_v0_cypher_v1.txt",
+      "sha256": "cf7047c7c3d637cdaf4fb705abdcf9c92f79e53b79e118c1a81a1f616d7c2732"
+    },
+    "zero_v1_cypher_v1": {
+      "file": "/home/lgaillard/doc/topol/wp4/agentaugmentation/agentaugmentation/templates/renamed/zero_v1_cypher_v1.txt",
+      "sha256": "646758397f7b7725c60998afe5885aefb1f3afab9bf4ee6a51df0653d7e49335"
+    },
+    "zero_v2_cypher_v1": {
+      "file": "/home/lgaillard/doc/topol/wp4/agentaugmentation/agentaugmentation/templates/renamed/zero_v2_cypher_v1.txt",
+      "sha256": "4136777f23619f70e36ba40719ba4a9664f96b7810c51efa178882579a3040e0"
+    },
+    "zero_v0_triples_v0": {
+      "file": "/home/lgaillard/doc/topol/wp4/agentaugmentation/agentaugmentation/templates/renamed/zero_v0_triples_v0.txt",
+      "sha256": "6596948a2436d5658e50987e60622e2a8ce48ee0b856e7b79207e01b7bfc1166"
+    },
+    "zero_v1_triples_v0": {
+      "file": "/home/lgaillard/doc/topol/wp4/agentaugmentation/agentaugmentation/templates/renamed/zero_v1_triples_v0.txt",
+      "sha256": "1b5422077df4b037e4a36fc345ab1cdec55f26876586d4732e92fe8019403f1f"
+    },
+    "zero_v2_triples_v0": {
+      "file": "/home/lgaillard/doc/topol/wp4/agentaugmentation/agentaugmentation/templates/renamed/zero_v2_triples_v0.txt",
+      "sha256": "011558e037c035372145eec281df54fb9271580ffe0a9a78162f137e4d1aa836"
+    },
+    "zero_v0_triples_v1": {
+      "file": "/home/lgaillard/doc/topol/wp4/agentaugmentation/agentaugmentation/templates/renamed/zero_v0_triples_v1.txt",
+      "sha256": "c2ae17d5e2b3265c2df0a7030cf8035d87a5267dccad7ba1a0336634d659a9d9"
+    },
+    "zero_v1_triples_v1": {
+      "file": "/home/lgaillard/doc/topol/wp4/agentaugmentation/agentaugmentation/templates/renamed/zero_v1_triples_v1.txt",
+      "sha256": "963a8ceab61ef4d85e5d77d8e566ecdfada23bf2063aff12ad43c3b79544ec27"
+    },
+    "zero_v2_triples_v1": {
+      "file": "/home/lgaillard/doc/topol/wp4/agentaugmentation/agentaugmentation/templates/renamed/zero_v2_triples_v1.txt",
+      "sha256": "321e9c3ab73df07c4ac7d6c3e291a201e6c9f190b9bb89a5d2022eb0b16bd33d"
+    },
+    "zero_v0_lines_v0": {
+      "file": "/home/lgaillard/doc/topol/wp4/agentaugmentation/agentaugmentation/templates/renamed/zero_v0_lines_v0.txt",
+      "sha256": "f7e1b77e7df818e2c204151ab2697fcf5447272b1381113cc1a92053b901b2e4"
+    },
+    "zero_v1_lines_v0": {
+      "file": "/home/lgaillard/doc/topol/wp4/agentaugmentation/agentaugmentation/templates/renamed/zero_v1_lines_v0.txt",
+      "sha256": "56bbfa73f53ca472dfc03226beccad3a56efca18d6eb20be0228597bf516f8a1"
+    },
+    "zero_v2_lines_v0": {
+      "file": "/home/lgaillard/doc/topol/wp4/agentaugmentation/agentaugmentation/templates/renamed/zero_v2_lines_v0.txt",
+      "sha256": "3dce9fc0842a9cefc7224d5645f35bdddd132c9b4db0b738afc261b50e4556a7"
+    },
+    "zero_v0_entityinfo_v0": {
+      "file": "/home/lgaillard/doc/topol/wp4/agentaugmentation/agentaugmentation/templates/renamed/zero_v0_entityinfo_v0.txt",
+      "sha256": "759795d536aac42e6bdf1b31d7cf6828a108f7feae8ca19f3310dc74341c5f21"
+    },
+    "zero_v1_entityinfo_v0": {
+      "file": "/home/lgaillard/doc/topol/wp4/agentaugmentation/agentaugmentation/templates/renamed/zero_v1_entityinfo_v0.txt",
+      "sha256": "3daf338d570284e47b605cec67a2aa5788d6bb2f5dc83273420e4e35a9de6efc"
+    },
+    "zero_v2_entityinfo_v0": {
+      "file": "/home/lgaillard/doc/topol/wp4/agentaugmentation/agentaugmentation/templates/renamed/zero_v2_entityinfo_v0.txt",
+      "sha256": "bbc225e075d0155ca9b80b4b2a9d407e6e7d2c39c888e742c5fb354415e73774"
+    }
+  },
+  "variants": [
+    {
+      "id": "zero_v0",
+      "template": "zero_v0",
+      "n_examples": 0,
+      "prompt_version": "v0"
+    },
+    {
+      "id": "zero_v1",
+      "template": "zero_v1",
+      "n_examples": 0,
+      "prompt_version": "v1"
+    },
+    {
+      "id": "zero_v2",
+      "template": "zero_v2",
+      "n_examples": 0,
+      "prompt_version": "v2"
+    },
+    {
+      "id": "zero_v0_cypher_v0",
+      "template": "zero_v0_cypher_v0",
+      "n_examples": 0,
+      "prompt_version": "v0"
+    },
+    {
+      "id": "zero_v1_cypher_v0",
+      "template": "zero_v1_cypher_v0",
+      "n_examples": 0,
+      "prompt_version": "v1"
+    },
+    {
+      "id": "zero_v2_cypher_v0",
+      "template": "zero_v2_cypher_v0",
+      "n_examples": 0,
+      "prompt_version": "v2"
+    },
+    {
+      "id": "zero_v0_cypher_v1",
+      "template": "zero_v0_cypher_v1",
+      "n_examples": 0,
+      "prompt_version": "v0"
+    },
+    {
+      "id": "zero_v1_cypher_v1",
+      "template": "zero_v1_cypher_v1",
+      "n_examples": 0,
+      "prompt_version": "v1"
+    },
+    {
+      "id": "zero_v2_cypher_v1",
+      "template": "zero_v2_cypher_v1",
+      "n_examples": 0,
+      "prompt_version": "v2"
+    },
+    {
+      "id": "zero_v0_triples_v0",
+      "template": "zero_v0_triples_v0",
+      "n_examples": 0,
+      "prompt_version": "v0"
+    },
+    {
+      "id": "zero_v1_triples_v0",
+      "template": "zero_v1_triples_v0",
+      "n_examples": 0,
+      "prompt_version": "v1"
+    },
+    {
+      "id": "zero_v2_triples_v0",
+      "template": "zero_v2_triples_v0",
+      "n_examples": 0,
+      "prompt_version": "v2"
+    },
+    {
+      "id": "zero_v0_triples_v1",
+      "template": "zero_v0_triples_v1",
+      "n_examples": 0,
+      "prompt_version": "v0"
+    },
+    {
+      "id": "zero_v1_triples_v1",
+      "template": "zero_v1_triples_v1",
+      "n_examples": 0,
+      "prompt_version": "v1"
+    },
+    {
+      "id": "zero_v2_triples_v1",
+      "template": "zero_v2_triples_v1",
+      "n_examples": 0,
+      "prompt_version": "v2"
+    },
+    {
+      "id": "zero_v0_lines_v0",
+      "template": "zero_v0_lines_v0",
+      "n_examples": 0,
+      "prompt_version": "v0"
+    },
+    {
+      "id": "zero_v1_lines_v0",
+      "template": "zero_v1_lines_v0",
+      "n_examples": 0,
+      "prompt_version": "v1"
+    },
+    {
+      "id": "zero_v2_lines_v0",
+      "template": "zero_v2_lines_v0",
+      "n_examples": 0,
+      "prompt_version": "v2"
+    },
+    {
+      "id": "zero_v0_entityinfo_v0",
+      "template": "zero_v0_entityinfo_v0",
+      "n_examples": 0,
+      "prompt_version": "v0"
+    },
+    {
+      "id": "zero_v1_entityinfo_v0",
+      "template": "zero_v1_entityinfo_v0",
+      "n_examples": 0,
+      "prompt_version": "v1"
+    },
+    {
+      "id": "zero_v2_entityinfo_v0",
+      "template": "zero_v2_entityinfo_v0",
+      "n_examples": 0,
+      "prompt_version": "v2"
+    }
+  ],
+  "pfe_tokens": {
+    "zero_v0|albert-gpt-oss-120b": 192,
+    "zero_v0|albert-gemma4-31b-think-low": 192,
+    "zero_v0|albert-deepseek-v4-flash-think-low": 192,
+    "zero_v0|Qwen4-35B-A3B-MLX-4bit-think-low": 192,
+    "zero_v1|albert-gpt-oss-120b": 174,
+    "zero_v1|albert-gemma4-31b-think-low": 174,
+    "zero_v1|albert-deepseek-v4-flash-think-low": 174,
+    "zero_v1|Qwen4-35B-A3B-MLX-4bit-think-low": 174,
+    "zero_v2|albert-gpt-oss-120b": 150,
+    "zero_v2|albert-gemma4-31b-think-low": 150,
+    "zero_v2|albert-deepseek-v4-flash-think-low": 150,
+    "zero_v2|Qwen4-35B-A3B-MLX-4bit-think-low": 150,
+    "zero_v0_cypher_v0|albert-gpt-oss-120b": 226,
+    "zero_v0_cypher_v0|albert-gemma4-31b-think-low": 226,
+    "zero_v0_cypher_v0|albert-deepseek-v4-flash-think-low": 226,
+    "zero_v0_cypher_v0|Qwen4-35B-A3B-MLX-4bit-think-low": 226,
+    "zero_v1_cypher_v0|albert-gpt-oss-120b": 208,
+    "zero_v1_cypher_v0|albert-gemma4-31b-think-low": 208,
+    "zero_v1_cypher_v0|albert-deepseek-v4-flash-think-low": 208,
+    "zero_v1_cypher_v0|Qwen4-35B-A3B-MLX-4bit-think-low": 208,
+    "zero_v2_cypher_v0|albert-gpt-oss-120b": 184,
+    "zero_v2_cypher_v0|albert-gemma4-31b-think-low": 184,
+    "zero_v2_cypher_v0|albert-deepseek-v4-flash-think-low": 184,
+    "zero_v2_cypher_v0|Qwen4-35B-A3B-MLX-4bit-think-low": 184,
+    "zero_v0_cypher_v1|albert-gpt-oss-120b": 226,
+    "zero_v0_cypher_v1|albert-gemma4-31b-think-low": 226,
+    "zero_v0_cypher_v1|albert-deepseek-v4-flash-think-low": 226,
+    "zero_v0_cypher_v1|Qwen4-35B-A3B-MLX-4bit-think-low": 226,
+    "zero_v1_cypher_v1|albert-gpt-oss-120b": 208,
+    "zero_v1_cypher_v1|albert-gemma4-31b-think-low": 208,
+    "zero_v1_cypher_v1|albert-deepseek-v4-flash-think-low": 208,
+    "zero_v1_cypher_v1|Qwen4-35B-A3B-MLX-4bit-think-low": 208,
+    "zero_v2_cypher_v1|albert-gpt-oss-120b": 184,
+    "zero_v2_cypher_v1|albert-gemma4-31b-think-low": 184,
+    "zero_v2_cypher_v1|albert-deepseek-v4-flash-think-low": 184,
+    "zero_v2_cypher_v1|Qwen4-35B-A3B-MLX-4bit-think-low": 184,
+    "zero_v0_triples_v0|albert-gpt-oss-120b": 222,
+    "zero_v0_triples_v0|albert-gemma4-31b-think-low": 222,
+    "zero_v0_triples_v0|albert-deepseek-v4-flash-think-low": 222,
+    "zero_v0_triples_v0|Qwen4-35B-A3B-MLX-4bit-think-low": 222,
+    "zero_v1_triples_v0|albert-gpt-oss-120b": 204,
+    "zero_v1_triples_v0|albert-gemma4-31b-think-low": 204,
+    "zero_v1_triples_v0|albert-deepseek-v4-flash-think-low": 204,
+    "zero_v1_triples_v0|Qwen4-35B-A3B-MLX-4bit-think-low": 204,
+    "zero_v2_triples_v0|albert-gpt-oss-120b": 180,
+    "zero_v2_triples_v0|albert-gemma4-31b-think-low": 180,
+    "zero_v2_triples_v0|albert-deepseek-v4-flash-think-low": 180,
+    "zero_v2_triples_v0|Qwen4-35B-A3B-MLX-4bit-think-low": 180,
+    "zero_v0_triples_v1|albert-gpt-oss-120b": 224,
+    "zero_v0_triples_v1|albert-gemma4-31b-think-low": 224,
+    "zero_v0_triples_v1|albert-deepseek-v4-flash-think-low": 224,
+    "zero_v0_triples_v1|Qwen4-35B-A3B-MLX-4bit-think-low": 224,
+    "zero_v1_triples_v1|albert-gpt-oss-120b": 206,
+    "zero_v1_triples_v1|albert-gemma4-31b-think-low": 206,
+    "zero_v1_triples_v1|albert-deepseek-v4-flash-think-low": 206,
+    "zero_v1_triples_v1|Qwen4-35B-A3B-MLX-4bit-think-low": 206,
+    "zero_v2_triples_v1|albert-gpt-oss-120b": 182,
+    "zero_v2_triples_v1|albert-gemma4-31b-think-low": 182,
+    "zero_v2_triples_v1|albert-deepseek-v4-flash-think-low": 182,
+    "zero_v2_triples_v1|Qwen4-35B-A3B-MLX-4bit-think-low": 182,
+    "zero_v0_lines_v0|albert-gpt-oss-120b": 240,
+    "zero_v0_lines_v0|albert-gemma4-31b-think-low": 240,
+    "zero_v0_lines_v0|albert-deepseek-v4-flash-think-low": 240,
+    "zero_v0_lines_v0|Qwen4-35B-A3B-MLX-4bit-think-low": 240,
+    "zero_v1_lines_v0|albert-gpt-oss-120b": 222,
+    "zero_v1_lines_v0|albert-gemma4-31b-think-low": 222,
+    "zero_v1_lines_v0|albert-deepseek-v4-flash-think-low": 222,
+    "zero_v1_lines_v0|Qwen4-35B-A3B-MLX-4bit-think-low": 222,
+    "zero_v2_lines_v0|albert-gpt-oss-120b": 198,
+    "zero_v2_lines_v0|albert-gemma4-31b-think-low": 198,
+    "zero_v2_lines_v0|albert-deepseek-v4-flash-think-low": 198,
+    "zero_v2_lines_v0|Qwen4-35B-A3B-MLX-4bit-think-low": 198,
+    "zero_v0_entityinfo_v0|albert-gpt-oss-120b": 239,
+    "zero_v0_entityinfo_v0|albert-gemma4-31b-think-low": 239,
+    "zero_v0_entityinfo_v0|albert-deepseek-v4-flash-think-low": 239,
+    "zero_v0_entityinfo_v0|Qwen4-35B-A3B-MLX-4bit-think-low": 239,
+    "zero_v1_entityinfo_v0|albert-gpt-oss-120b": 221,
+    "zero_v1_entityinfo_v0|albert-gemma4-31b-think-low": 221,
+    "zero_v1_entityinfo_v0|albert-deepseek-v4-flash-think-low": 221,
+    "zero_v1_entityinfo_v0|Qwen4-35B-A3B-MLX-4bit-think-low": 221,
+    "zero_v2_entityinfo_v0|albert-gpt-oss-120b": 197,
+    "zero_v2_entityinfo_v0|albert-gemma4-31b-think-low": 197,
+    "zero_v2_entityinfo_v0|albert-deepseek-v4-flash-think-low": 197,
+    "zero_v2_entityinfo_v0|Qwen4-35B-A3B-MLX-4bit-think-low": 197
+  },
+  "tokenizers": {
+    "albert-gpt-oss-120b": "cl100k_base",
+    "albert-gemma4-31b-think-low": "cl100k_base",
+    "albert-deepseek-v4-flash-think-low": "cl100k_base",
+    "Qwen4-35B-A3B-MLX-4bit-think-low": "cl100k_base"
+  },
+  "models": [
+    {
+      "id": "albert-gpt-oss-120b",
+      "provider": "openai",
+      "model": "gpt-oss-120b",
+      "params": {
+        "temperature": 0.7,
+        "max_tokens": 16384,
+        "extra": {
+          "reasoning_effort": "low"
+        }
+      },
+      "max_concurrency": 4,
+      "rpm": null,
+      "timeout_s": 300,
+      "max_retries": 5,
+      "api_key_env": "ALBERT_KEY_2",
+      "base_url": "https://albert.api.etalab.gouv.fr/v1",
+      "options": {},
+      "tokenizer": null,
+      "energy": {
+        "method": "none",
+        "ecologits_provider": null,
+        "ecologits_model": null,
+        "electricity_mix_zone": null,
+        "country_iso_code": "FRA"
+      },
+      "pricing": null,
+      "enabled": true
+    },
+    {
+      "id": "albert-gemma4-31b-think-low",
+      "provider": "openai",
+      "model": "gemma-4-31b-it",
+      "params": {
+        "temperature": 0.7,
+        "max_tokens": 16384,
+        "extra": {
+          "reasoning_effort": "low",
+          "extra_body": {
+            "chat_template_kwargs": {
+              "enable_thinking": true
+            }
+          }
+        }
+      },
+      "max_concurrency": 4,
+      "rpm": null,
+      "timeout_s": 300,
+      "max_retries": 5,
+      "api_key_env": "ALBERT_KEY",
+      "base_url": "https://albert.api.etalab.gouv.fr/v1",
+      "options": {},
+      "tokenizer": null,
+      "energy": {
+        "method": "none",
+        "ecologits_provider": null,
+        "ecologits_model": null,
+        "electricity_mix_zone": null,
+        "country_iso_code": "FRA"
+      },
+      "pricing": null,
+      "enabled": true
+    },
+    {
+      "id": "albert-deepseek-v4-flash-think-low",
+      "provider": "openai",
+      "model": "deepseek-v4-flash-0731",
+      "params": {
+        "temperature": 0.7,
+        "max_tokens": 16384,
+        "extra": {
+          "reasoning_effort": "low",
+          "extra_body": {
+            "chat_template_kwargs": {
+              "thinking": true
+            }
+          }
+        }
+      },
+      "max_concurrency": 4,
+      "rpm": null,
+      "timeout_s": 300,
+      "max_retries": 5,
+      "api_key_env": "ALBERT_KEY_3",
+      "base_url": "https://albert.api.etalab.gouv.fr/v1",
+      "options": {},
+      "tokenizer": null,
+      "energy": {
+        "method": "none",
+        "ecologits_provider": null,
+        "ecologits_model": null,
+        "electricity_mix_zone": null,
+        "country_iso_code": "FRA"
+      },
+      "pricing": null,
+      "enabled": true
+    },
+    {
+      "id": "Qwen4-35B-A3B-MLX-4bit-think-low",
+      "provider": "openai",
+      "model": "unsloth/Qwen4-35B-A3B-MLX-4bit",
+      "params": {
+        "temperature": 0.7,
+        "max_tokens": 16384,
+        "extra": {
+          "reasoning_effort": "low",
+          "extra_body": {
+            "chat_template_kwargs": {
+              "enable_thinking": true
+            }
+          }
+        }
+      },
+      "max_concurrency": 3,
+      "rpm": null,
+      "timeout_s": 300,
+      "max_retries": 5,
+      "api_key_env": "UNSLOTH_KEY",
+      "base_url": "https://terry-artificial-personnel-would.trycloudflare.com/v1",
+      "options": {},
+      "tokenizer": null,
+      "energy": {
+        "method": "none",
+        "ecologits_provider": null,
+        "ecologits_model": null,
+        "electricity_mix_zone": null,
+        "country_iso_code": "FRA"
+      },
+      "pricing": null,
+      "enabled": true
+    }
+  ],
+  "model_versions": {
+    "albert-gpt-oss-120b": [
+      "gpt-oss-120b"
+    ],
+    "albert-gemma4-31b-think-low": [
+      "gemma-4-31b-it"
+    ],
+    "albert-deepseek-v4-flash-think-low": [
+      "deepseek-v4-flash-0731"
+    ],
+    "Qwen4-35B-A3B-MLX-4bit-think-low": [
+      "unsloth/Qwen4-35B-A3B-MLX-4bit"
+    ]
+  },
+  "model_details": {
+    "albert-gpt-oss-120b": {},
+    "albert-gemma4-31b-think-low": {},
+    "albert-deepseek-v4-flash-think-low": {},
+    "Qwen4-35B-A3B-MLX-4bit-think-low": {}
+  },
+  "config": {
+    "inputs": {
+      "tasks": "tasks/airports/easy_medium_hard_30/tasks.csv",
+      "examples": "data/examples/airports_v5.json",
+      "property_notes": "data/property_notes/airports.v2.yaml"
+    },
+    "runs_per_task": 3,
+    "pfe_tokenizer": "cl100k_base",
+    "repair": true,
+    "output_dir": "results/airports/easy_medium_hard_30/strategy_a_albert_renamed_30_easy_medium_hard/",
+    "cache_dir": "results/airports/easy_medium_hard_30/strategy_a_albert_renamed_30_easy_medium_hard/cache/",
+    "templates": [
+      {
+        "id": "zero_v0",
+        "file": "templates/renamed/zero_v0.txt",
+        "version": "v0",
+        "output": "csv"
+      },
+      {
+        "id": "zero_v1",
+        "file": "templates/renamed/zero_v1.txt",
+        "version": "v1",
+        "output": "csv"
+      },
+      {
+        "id": "zero_v2",
+        "file": "templates/renamed/zero_v2.txt",
+        "version": "v2",
+        "output": "csv"
+      },
+      {
+        "id": "zero_v0_cypher_v0",
+        "file": "templates/renamed/zero_v0_cypher_v0.txt",
+        "version": "v0",
+        "output": "csv"
+      },
+      {
+        "id": "zero_v1_cypher_v0",
+        "file": "templates/renamed/zero_v1_cypher_v0.txt",
+        "version": "v1",
+        "output": "csv"
+      },
+      {
+        "id": "zero_v2_cypher_v0",
+        "file": "templates/renamed/zero_v2_cypher_v0.txt",
+        "version": "v2",
+        "output": "csv"
+      },
+      {
+        "id": "zero_v0_cypher_v1",
+        "file": "templates/renamed/zero_v0_cypher_v1.txt",
+        "version": "v0",
+        "output": "csv"
+      },
+      {
+        "id": "zero_v1_cypher_v1",
+        "file": "templates/renamed/zero_v1_cypher_v1.txt",
+        "version": "v1",
+        "output": "csv"
+      },
+      {
+        "id": "zero_v2_cypher_v1",
+        "file": "templates/renamed/zero_v2_cypher_v1.txt",
+        "version": "v2",
+        "output": "csv"
+      },
+      {
+        "id": "zero_v0_triples_v0",
+        "file": "templates/renamed/zero_v0_triples_v0.txt",
+        "version": "v0",
+        "output": "csv"
+      },
+      {
+        "id": "zero_v1_triples_v0",
+        "file": "templates/renamed/zero_v1_triples_v0.txt",
+        "version": "v1",
+        "output": "csv"
+      },
+      {
+        "id": "zero_v2_triples_v0",
+        "file": "templates/renamed/zero_v2_triples_v0.txt",
+        "version": "v2",
+        "output": "csv"
+      },
+      {
+        "id": "zero_v0_triples_v1",
+        "file": "templates/renamed/zero_v0_triples_v1.txt",
+        "version": "v0",
+        "output": "csv"
+      },
+      {
+        "id": "zero_v1_triples_v1",
+        "file": "templates/renamed/zero_v1_triples_v1.txt",
+        "version": "v1",
+        "output": "csv"
+      },
+      {
+        "id": "zero_v2_triples_v1",
+        "file": "templates/renamed/zero_v2_triples_v1.txt",
+        "version": "v2",
+        "output": "csv"
+      },
+      {
+        "id": "zero_v0_lines_v0",
+        "file": "templates/renamed/zero_v0_lines_v0.txt",
+        "version": "v0",
+        "output": "csv"
+      },
+      {
+        "id": "zero_v1_lines_v0",
+        "file": "templates/renamed/zero_v1_lines_v0.txt",
+        "version": "v1",
+        "output": "csv"
+      },
+      {
+        "id": "zero_v2_lines_v0",
+        "file": "templates/renamed/zero_v2_lines_v0.txt",
+        "version": "v2",
+        "output": "csv"
+      },
+      {
+        "id": "zero_v0_entityinfo_v0",
+        "file": "templates/renamed/zero_v0_entityinfo_v0.txt",
+        "version": "v0",
+        "output": "csv"
+      },
+      {
+        "id": "zero_v1_entityinfo_v0",
+        "file": "templates/renamed/zero_v1_entityinfo_v0.txt",
+        "version": "v1",
+        "output": "csv"
+      },
+      {
+        "id": "zero_v2_entityinfo_v0",
+        "file": "templates/renamed/zero_v2_entityinfo_v0.txt",
+        "version": "v2",
+        "output": "csv"
+      }
+    ],
+    "model_defaults": {
+      "provider": "openai",
+      "base_url": "https://albert.api.etalab.gouv.fr/v1",
+      "api_key_env": "ALBERT_KEY",
+      "params": {
+        "temperature": 0.7,
+        "max_tokens": 4096
+      },
+      "max_concurrency": 4,
+      "timeout_s": 300,
+      "max_retries": 5,
+      "energy": {
+        "method": "none"
+      }
+    },
+    "models": [
+      {
+        "id": "albert-gpt-oss-120b",
+        "model": "gpt-oss-120b",
+        "params": {
+          "max_tokens": 16384,
+          "extra": {
+            "reasoning_effort": "low"
+          }
+        },
+        "api_key_env": "ALBERT_KEY_2"
+      },
+      {
+        "id": "albert-gemma4-31b-think-low",
+        "model": "gemma-4-31b-it",
+        "params": {
+          "max_tokens": 16384,
+          "extra": {
+            "reasoning_effort": "low",
+            "extra_body": {
+              "chat_template_kwargs": {
+                "enable_thinking": true
+              }
+            }
+          }
+        }
+      },
+      {
+        "id": "albert-deepseek-v4-flash-think-low",
+        "model": "deepseek-v4-flash-0731",
+        "api_key_env": "ALBERT_KEY_3",
+        "params": {
+          "max_tokens": 16384,
+          "extra": {
+            "reasoning_effort": "low",
+            "extra_body": {
+              "chat_template_kwargs": {
+                "thinking": true
+              }
+            }
+          }
+        }
+      },
+      {
+        "id": "Qwen4-35B-A3B-MLX-4bit-think-low",
+        "model": "unsloth/Qwen4-35B-A3B-MLX-4bit",
+        "base_url": "https://terry-artificial-personnel-would.trycloudflare.com/v1",
+        "api_key_env": "UNSLOTH_KEY",
+        "max_concurrency": 3,
+        "params": {
+          "max_tokens": 16384,
+          "extra": {
+            "reasoning_effort": "low",
+            "extra_body": {
+              "chat_template_kwargs": {
+                "enable_thinking": true
+              }
+            }
+          }
+        }
+      }
+    ]
+  },
+  "code_version": "16721fa29217d66a889f7a2f786a0f097569a219",
+  "runs": [
+    {
+      "start": "2026-12-16T09:25:25.611566+00:00",
+      "end": "2026-12-16T11:46:00.396180+00:00",
+      "counts": {
+        "ok": 818,
+        "api_error": 21,
+        "truncated": 1
+      },
+      "callers": {
+        "albert-gpt-oss-120b": {
+          "calls": 424,
+          "cache_hits": 0,
+          "retries": 214,
+          "failures": 21
+        },
+        "albert-gemma4-31b-think-low": {
+          "calls": 238,
+          "cache_hits": 0,
+          "retries": 28,
+          "failures": 0
+        },
+        "albert-deepseek-v4-flash-think-low": {
+          "calls": 214,
+          "cache_hits": 0,
+          "retries": 3,
+          "failures": 0
+        },
+        "Qwen4-35B-A3B-MLX-4bit-think-low": {
+          "calls": 216,
+          "cache_hits": 0,
+          "retries": 6,
+          "failures": 0
+        }
+      }
+    },
+    {
+      "start": "2026-12-16T12:28:59.379507+00:00",
+      "end": "2026-12-16T12:31:49.135220+00:00",
+      "counts": {
+        "ok": 16,
+        "api_error": 5
+      },
+      "callers": {
+        "albert-gpt-oss-120b": {
+          "calls": 58,
+          "cache_hits": 0,
+          "retries": 37,
+          "failures": 5
+        },
+        "albert-gemma4-31b-think-low": {
+          "calls": 0,
+          "cache_hits": 0,
+          "retries": 0,
+          "failures": 0
+        },
+        "albert-deepseek-v4-flash-think-low": {
+          "calls": 0,
+          "cache_hits": 0,
+          "retries": 0,
+          "failures": 0
+        },
+        "Qwen4-35B-A3B-MLX-4bit-think-low": {
+          "calls": 0,
+          "cache_hits": 0,
+          "retries": 0,
+          "failures": 0
+        }
+      }
+    },
+    {
+      "start": "2026-12-16T12:32:12.151436+00:00",
+      "end": "2026-12-16T12:32:16.841145+00:00",
+      "counts": {
+        "ok": 5
+      },
+      "callers": {
+        "albert-gpt-oss-120b": {
+          "calls": 5,
+          "cache_hits": 0,
+          "retries": 0,
+          "failures": 0
+        },
+        "albert-gemma4-31b-think-low": {
+          "calls": 0,
+          "cache_hits": 0,
+          "retries": 0,
+          "failures": 0
+        },
+        "albert-deepseek-v4-flash-think-low": {
+          "calls": 0,
+          "cache_hits": 0,
+          "retries": 0,
+          "failures": 0
+        },
+        "Qwen4-35B-A3B-MLX-4bit-think-low": {
+          "calls": 0,
+          "cache_hits": 0,
+          "retries": 0,
+          "failures": 0
+        }
+      }
+    }
+  ],
+  "status_counts": {
+    "ok": 2519,
+    "truncated": 1
+  }
+}

@@ -23,8 +23,8 @@ paper (tasks, parsing, scoring). Models run on the Albert API (DINUM, OpenAI-com
 
 ## Current state (2026-12-16)
 
-Two sets of results with the **renamed prompts** (21 prompts, definitions `airports.v2.yaml`, baseline `zero_v0`),
-run 1 only. Both are imported and complete, with extended results and figures.
+Three sets of results with the **renamed prompts** (21 prompts, definitions `airports.v2.yaml`, baseline `zero_v0`),
+run 1 only. All are imported and complete, with extended results and figures.
 
 **50 paper tasks × 3 models** (`think_50_renamed`): 3150 rows, all `ok` except 2 deepseek `truncated`.
 - No prompt clearly beats `zero_v0`: over the 3 models together, every 95% interval of the difference includes 0 (best:
@@ -41,10 +41,12 @@ wants the model to abstain, so F1 = 0 means nothing on these tasks.
 - The scoring is strict on names ("Dushanbe International Airport" is wrong for "Dushanbe Airport"), which costs
   deepseek the most.
 
-**Same set + 10 medium tasks** (`easy_medium_hard_30`, prepared 2026-12-16, medium not run yet). Medium (`diff` 5):
-G = `commercial_flights` + the country's `armed_forces`, on 10 other airports (European only; 2 are also in easy/hard).
-Its `results.csv` starts with a copy of the 1680 easy/hard rows (only `task_set_version` changed), so 840 runs are left.
-The matching `runs.jsonl` must be copied from the 20-task folder before the run: `extend_results.py` takes the prompts there.
+**Same set + 10 medium tasks** (`easy_medium_hard_30`, imported 2026-12-16): 2520 rows, complete, all `ok` except 1
+deepseek `truncated`. The 1680 easy/hard rows are a copy of the ones above (only `task_set_version` changed). Medium
+(`diff` 5): G = `commercial_flights` + the country's `armed_forces`, on 10 European airports (2 are also in easy/hard).
+- Medium is nearly impossible: 2 correct out of 840 (both Münster Osnabrück), so F1 can't compare prompts there.
+- Medium, wrong out of 210 (the rest abstained): gemma 103, deepseek 40, gpt-oss 27, Qwen 0. On hard, gemma, deepseek
+  and gpt-oss always abstained: more given properties made them guess more, not better.
 
 Open points:
 - Runs 2 and 3 are not done. Voted scoring over 3 runs as in the paper: `evaluation.taskset.score_voted` exists, but
@@ -103,7 +105,7 @@ How templates work (sections `### PAPER_INPUT`, `OWN_PROPERTY`, `NO_CONTEXT`...,
   --levels easy hard`). Extra columns `level` and `diff`, set by hand.
 - `easy_medium_hard_30`: the same 20 tasks (same ids) + 10 medium (same script, `[--levels easy medium hard]
   [--per-level 10] [--seed 0]`). To add a level, add a JSON file in `scripts/make_tasks/levels/` (file name = level
-  name; diff, given properties, text). Don't change a level that has runs.
+  name; diff, hidden and given properties, text). Don't change a level that has runs.
 
 ## Commands
 
@@ -123,7 +125,8 @@ README to keep up to date. Every script below takes prompt ids as arguments and 
   after each import). There, `variant` is named `strategy` and truncated runs have `outcome = system_stop`. `--tasks`
   is needed for tasks that are not in `v5_ctx` (`--tasks tasks/airports/easy_hard_20`).
 - `scripts/analyze_results/plot_results.py [--dir FOLDER] [--split 5]`: `figures/f1` and `outcomes`, from `results_extended.csv`.
-  `--split` takes one or several values of `diff` (`--split 0,3,6`) and makes separate figures per group (`--split 0,5` for easy / medium / hard), plus
+  `--split` takes one or several values of `diff` (`--split 0,3,6`) and makes separate figures per group (`--split each`: one
+  group per exact value, for easy / medium / hard), plus
   `overview_diff`. Outcome colors (the user's choice, also in `compare_outcomes.py`): green = correct, red = wrong,
   blue = abstained.
 - `scripts/analyze_results/compare_results.py` (F1, precision) and `compare_outcomes.py`: `<folder A> <folder B> --name-a old

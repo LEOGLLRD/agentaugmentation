@@ -1,15 +1,16 @@
-"""Build our own airport tasks by difficulty level: find the name of the airport (H) from given properties (G).
+"""Build our own airport tasks by difficulty level: find hidden properties (H) from given ones (G).
 
 Each level is a file in scripts/make_tasks/levels/ (easy.json, medium.json, hard.json...): the file name is the level's
 name. To add a level, add a file there, with
 - diff: its difficulty, set by hand (not computed);
+- hidden: the properties to find, always of the Airport itself (the name, in the 3 levels above);
 - given: the known properties, each with its node (Airport, City or Country: the airport, its city or its country);
 - text: what is given, for the README of the task set.
 The script doesn't have to change. Don't change a level that has runs: add a new one, with another name.
 
 The airports are drawn at random (seeded), with at most one airport per country in each level. A level only uses the
-airports where all its given properties are known. Levels with the same possible airports (easy and hard) get the same
-draw, so they can be compared airport by airport.
+airports where all its given and hidden properties are known. Levels with the same possible airports (easy and hard) get
+the same draw, so they can be compared airport by airport.
 
     .venv/bin/python scripts/make_tasks/build_easy_hard_tasks.py [--levels easy medium hard] [--per-level 10] [--seed 0]
 
@@ -28,7 +29,8 @@ import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[2]
 sys.path.insert(0, str(ROOT / "src"))
-from taskdef.sampling import make_task_id  # noqa: E402
+from taskdef.graph import infer_type  # noqa: E402
+from taskdef.sampling import SCALAR_TYPES, make_task_id  # noqa: E402
 
 GRAPH = ROOT / "tasks/airports/v2_ctx/intermediate"          # snapshot of the graph
 EXAMPLES = ROOT / "data/examples/airports_v5.json"           # few-shot examples
@@ -45,7 +47,7 @@ NODE_PATHS = {
 
 # --- Load the difficulty levels ---
 def load_levels():
-    """{level name: {"diff", "given", "text"}}, from the easiest to the hardest."""
+    """{level name: {"diff", "hidden", "given", "text"}}, from the easiest to the hardest."""
     levels = {}
     for path in LEVELS_FOLDER.glob("*.json"):
         try:
@@ -53,12 +55,17 @@ def load_levels():
         except json.JSONDecodeError as error:
             sys.exit(f"{path}: not valid JSON ({error})")
 
-        missing = {"diff", "given", "text"} - set(level)
+        missing = {"diff", "hidden", "given", "text"} - set(level)
         if missing:
             sys.exit(f"{path}: missing {', '.join(sorted(missing))}")
-        for given in level["given"]:
-            if given.get("node") not in NODE_PATHS or not given.get("property"):
-                sys.exit(f'{path}: {given} needs a "node" ({", ".join(NODE_PATHS)}) and a "property"')
+        for part, allowed_nodes in (("given", list(NODE_PATHS)), ("hidden", ["Airport"])):
+            if not level[part]:
+                sys.exit(f'{path}: "{part}" is empty')
+            for item in level[part]:
+                if item.get("node") not in allowed_nodes or not item.get("property"):
+                    sys.exit(f'{path}: {item} in "{part}" needs a "node" ({", ".join(allowed_nodes)}) and a "property"')
+        if any(item in level["given"] for item in level["hidden"]):
+            sys.exit(f"{path}: the same property is both given and hidden")
         levels[path.stem] = level
     # The name decides between two levels with the same diff, so that the order is always the same.
     return dict(sorted(levels.items(), key=lambda item: (item[1]["diff"], item[0])))
@@ -130,15 +137,21 @@ def find_usable_airports():
     return usable
 
 
-def has_given_properties(place, level):
-    """True if every given property of the level is known. 0 is a real value: only a missing or empty one is refused."""
-    return all(node_props.get(place[given["node"]], {}).get(given["property"]) not in (None, "")
-               for given in LEVELS[level]["given"])
+def has_level_properties(place, level):
+    """True if every given and hidden property of the level is known, and is a text or a number (not a list).
+
+    0 is a real value: only a missing or empty one is refused.
+    """
+    for item in LEVELS[level]["given"] + LEVELS[level]["hidden"]:
+        value = node_props.get(place[item["node"]], {}).get(item["property"])
+        if value in (None, "") or infer_type(value) not in SCALAR_TYPES:
+            return False
+    return True
 
 
 def choose_airports(usable, level, count, seed):
     """Draw `count` airports at random for a level, at most one per country."""
-    possible = [place for place in usable if has_given_properties(place, level)]
+    possible = [place for place in usable if has_level_properties(place, level)]
 
     # Sorting by a hash of (seed, id) shuffles the airports, always in the same order for the same seed.
     possible.sort(key=lambda place: hashlib.sha256(f"{seed}:{place['Airport']}".encode()).hexdigest())
@@ -162,10 +175,10 @@ def scores(node, prop):
     return {"popularity": prop_popularity, "centrality": node_centrality, "score": prop_popularity * node_centrality}
 
 
-def property_to_find(airport):
-    """H: the name of the airport. Its value is not given here, only in ground_truth.csv."""
-    return {"prop_key": "Airport.name", "property_name": "name", "element_type": "Airport", "path": "Airport",
-            "origin": "node", **scores(airport, "name")}
+def hidden_property(airport, prop):
+    """One property to find (H), of the airport. Its value is not given here, only in ground_truth.csv."""
+    return {"prop_key": f"Airport.{prop}", "property_name": prop, "element_type": "Airport", "path": "Airport",
+            "origin": "node", **scores(airport, prop)}
 
 
 def given_property(place, node_label, prop):
@@ -178,14 +191,15 @@ def given_property(place, node_label, prop):
 
 
 def build_task(place, level, version):
-    """One task: its row in tasks.csv and its row in ground_truth.csv."""
+    """One task: its row in tasks.csv and its rows in ground_truth.csv (one per hidden property)."""
     airport = place["Airport"]
-    h = property_to_find(airport)
+    hidden = [hidden_property(airport, h["property"]) for h in LEVELS[level]["hidden"]]
     given = [given_property(place, g["node"], g["property"]) for g in LEVELS[level]["given"]]
     own_count = sum(g["origin"] == "node" for g in given)
 
     # make_task_id expects objects (h.prop_key), not dicts.
-    task_id = make_task_id("airports", airport, [SimpleNamespace(**h)], [SimpleNamespace(**g) for g in given])
+    task_id = make_task_id("airports", airport, [SimpleNamespace(**h) for h in hidden],
+                           [SimpleNamespace(**g) for g in given])
     task = {
         "task_id": task_id,
         "task_set_version": version,
@@ -194,9 +208,9 @@ def build_task(place, level, version):
         "node_id": airport,
         "node_centrality": centrality.centrality[airport],
         "node_centrality_raw": centrality.raw_centrality[airport],
-        "size_H": 1,
+        "size_H": len(hidden),
         "size_G": len(given),
-        "H": json.dumps([h], ensure_ascii=False),
+        "H": json.dumps(hidden, ensure_ascii=False),
         "G": json.dumps(given, ensure_ascii=False),
         "n_G_own": own_count,
         "n_G_context": len(given) - own_count,
@@ -206,23 +220,30 @@ def build_task(place, level, version):
         "level": level,
         "diff": LEVELS[level]["diff"],
     }
-    answer = {
-        "task_id": task_id,
-        "prop_key": h["prop_key"],
-        "value": json.dumps(node_props[airport]["name"], ensure_ascii=False),
-        "value_type": "string",
-    }
-    return task, answer
+    answers = []
+    for h in hidden:
+        value = node_props[airport][h["property_name"]]
+        answers.append({
+            "task_id": task_id,
+            "prop_key": h["prop_key"],
+            "value": json.dumps(value, ensure_ascii=False),
+            "value_type": infer_type(value),
+        })
+    return task, answers
 
 
 def readme_text(levels, per_level, seed):
     counts = ", ".join(f"{per_level} {level}" for level in levels)
-    details = "\n".join(f"- `level` = {level}, `diff` = {LEVELS[level]['diff']}: {LEVELS[level]['text']}"
-                        for level in levels)
+    details = []
+    for level in levels:
+        hidden = ", ".join(f"`{h['property']}`" for h in LEVELS[level]["hidden"])
+        diff, text = LEVELS[level]["diff"], LEVELS[level]["text"]
+        details.append(f"- `level` = {level}, `diff` = {diff}. H: {hidden}. G: {text}")
+    details = "\n".join(details)
     return f"""\
 {counts} tasks. The airports are drawn at random, one per country in each level.
 Levels with the same possible airports (easy and hard) use the same ones.
-The property to find (H) is always the airport's `name`. Given properties (G):
+H = the properties of the airport to find, G = the given properties:
 {details}
 
 `diff` is set by hand, not computed. Built by
@@ -245,9 +266,9 @@ def main():
     tasks, answers = [], []
     for level in levels:
         for place in choose_airports(usable, level, args.per_level, args.seed):
-            task, answer = build_task(place, level, version)
+            task, task_answers = build_task(place, level, version)
             tasks.append(task)
-            answers.append(answer)
+            answers.extend(task_answers)
 
             values = ", ".join(str(g["value"]) for g in json.loads(task["G"]))
             props = node_props[place["Airport"]]

@@ -23,7 +23,7 @@ The environment is `.venv/` (made with `uv`), not `venv/` as in the main README.
 (no `uv.lock`: installed from `pyproject.toml`, in editable mode):
 
 ```bash
-uv venv .venv
+uv venv --python 3.11 .venv
 uv pip install --python .venv/bin/python -e ".[api,local,dev]"
 .venv/bin/strategy-a check --config configs/strategy_a_v5_ctx_albert_think_108.yaml    # to check the install
 ```
@@ -51,6 +51,18 @@ high-centrality node. The 108-task config writes to the same results files as th
 one is not redone on the other.
 
 Useful filters: `--models a,b`, `--templates t1,t2`, `--limit N` (first N tasks), `--runs N`, `--task ID` (render).
+
+To launch a run on a distant server and be able to close the terminal (`nohup`; the messages go to a log file in the
+home folder). Here, our easy / medium / hard tasks:
+
+```bash
+nohup .venv/bin/strategy-a run --config configs/strategy_a_easy_medium_hard_30_albert_think_renamed.yaml --runs 1 > ~/easy_medium_hard_30.log 2>&1 &
+tail -f ~/easy_medium_hard_30.log      # follow the messages (Ctrl-C only stops tail, not the run)
+pgrep -af "strategy-a run"             # is it still running?
+pkill -INT -f "strategy-a run"         # stop it (stops every strategy-a run of the user)
+```
+
+Finished runs are saved: launch the same command again to continue. Never launch it twice at the same time.
 
 To see the progress on a distant server once the script is launched (number of runs done so far; use the
 `output_dir` of the config that runs):
@@ -132,14 +144,15 @@ image, sharp at any size in PowerPoint (Insert > Pictures).
 .venv/bin/python scripts/analyze_results/plot_results.py --dir results/airports/v5_ctx/strategy_a_albert_notes_v2
 ```
 
-Split by difficulty: `--split` takes one or several values of the `diff` column (a task equal to a value goes in the
+Split by difficulty: `--split each` makes one group per value of the `diff` column (diff = 0, diff = 5, diff = 10: for our
+easy / medium / hard tasks). Otherwise, `--split` takes one or several values of `diff` (a task equal to a value goes in the
 group below it). Each group has its own `f1` and `outcomes` figures (`outcomes_diff_le5`, `outcomes_diff_gt5`...), and
 `overview_diff` puts the groups side by side, per model. Tasks without a `diff` are left out; a group without any
 correct answer has no `f1` figure. In a folder without `zero`, the lines are for `zero_v0`.
 
 ```bash
 .venv/bin/python scripts/analyze_results/plot_results.py --dir results/airports/easy_hard_20/strategy_a_albert_renamed_20_easy_hard --split 5
-.venv/bin/python scripts/analyze_results/plot_results.py --dir results/airports/easy_medium_hard_30/strategy_a_albert_renamed_30_easy_medium_hard --split 0,5   # easy, medium, hard
+.venv/bin/python scripts/analyze_results/plot_results.py --dir results/airports/easy_medium_hard_30/strategy_a_albert_renamed_30_easy_medium_hard --split each   # diff = 0, 5, 10
 .venv/bin/python scripts/analyze_results/plot_results.py --dir results/airports/v5_ctx/strategy_a_albert_renamed --split 0,3,6   # <= 0, 0 to 3, 3 to 6, > 6
 ```
 

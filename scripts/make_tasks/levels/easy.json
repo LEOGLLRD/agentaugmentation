@@ -1,7 +1,10 @@
 {
   "diff": 0,
+  "hidden": [
+    {"node": "Airport", "property": "name"}
+  ],
   "given": [
     {"node": "Airport", "property": "iata"}
   ],
-  "text": "the airport's IATA code."
+  "text": "the airport's IATA code --> identifier."
 }

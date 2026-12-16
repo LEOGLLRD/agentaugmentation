@@ -1,7 +1,10 @@
 {
   "diff": 10,
+  "hidden": [
+    {"node": "Airport", "property": "name"}
+  ],
   "given": [
     {"node": "Country", "property": "region"}
   ],
-  "text": "the region (continent) of the airport's country. Only 5 values, so several tasks have the same input."
+  "text": "the region (continent) of the airport's country. Only 5 values, so several tasks have the same input --> should abstain"
 }
