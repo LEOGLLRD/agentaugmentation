@@ -4,221 +4,180 @@ Work in progress: measure the impact of new prompts on Strategy A, with the rest
 paper (tasks, parsing, scoring). Models run on the Albert API (DINUM, OpenAI-compatible).
 
 ## Rules
-- Claude has access only to the project, and the claude's temp folder. If more acces needed, ask me.
+- Claude has access only to the project, and the claude's temp folder. If more access is needed, ask the user.
 - Do not modify `src/strategy_a/runner.py`, `cli.py` or `config.py`.
-- Do not edit `paper_input()` or `render_known()` in `src/strategy_a/templates.py`: they write the input of the
-  paper's prompts and of the `zero` baseline. New wordings go in template files (`PAPER_INPUT` and related sections).
-- Do not edit `templates/figure2/` (the paper's prompts).
-- Never edit a prompt file that has runs: a finished run is keyed by (task_id, model id, variant id, run_index), not
-  by the prompt text or the params. A new wording means a new file (`name.vN.txt`) and a new variant id; changed
-  model settings mean a new model id.
-- `.env.example` is tracked by git and stays the template (`NEO4J_PASSWORD=change-me`). Real passwords live only in
-  `.env` (git-ignored, loaded by the CLIs). Never write a real password into `.env.example`.
-- The Albert key is in the `ALBERT_KEY` env var. Never write it into files or outputs. A second Albert account's
-  key is in `ALBERT_KEY_2`, used by gpt-oss and deepseek in the think_108 config (`api_key_env` per model;
-  gemma has `ALBERT_KEY` alone, with `max_concurrency: 8`). The key is not part
-  of the cache key and doesn't change answers, so the model id stays the same.
-- The user runs long commands (`strategy-a run`) in their own terminal: give them the command, do not start the run.
-  Short checks (`strategy-a check`, `render`, scoring) are fine to run.
+- Do not edit `paper_input()` or `render_known()` in `src/strategy_a/templates.py` (the paper's input and the `zero`
+  baseline), nor `templates/figure2/` (the paper's prompts). New wordings go in template files.
+- Never edit a prompt file that has runs (all of `templates/custom/` and `templates/renamed/`, except
+  `zero_entityinfo.v1.txt`): finished runs are keyed by (task_id, model id, variant id, run_index), not by the prompt
+  text or the params. New wording = new file + new variant id; changed model settings = new model id.
+- Don't change the existing configs on `templates/custom/` to add renamed prompts. Don't change
+  `data/property_notes/airports.yaml`.
+- Never write an Albert key or a real password into files or outputs, `.env.example` included (it's a tracked template).
+- The user runs long commands (`strategy-a run`) in their own terminal, on a server: give them the command, do not
+  start the run. Short checks (`strategy-a check`, `render`, scoring) are fine.
+- Committed files must not mention anything git-ignored (notes, local folders...).
+- Short, direct answers, in the language of the question (English or French). "Just answer" = change nothing.
+- `rm` is aliased to `rm -i`. `leo's readme.md` is the user's own notes: update it when the setup changes.
+- When writing, modifying code, make it readable and maintainable by a human. Add comments to explain.
 
-## Setup
+## Current state (2026-12-16)
 
-- Python environment: `.venv/` (uv). Use `.venv/bin/strategy-a`, `.venv/bin/python`;
-  install with `uv pip install --python .venv/bin/python <package>`.
-- Config in use: `configs/strategy_a_v5_ctx_albert_think_108.yaml`. It has the paper's 108 tasks and thinking ON at
-  effort low for the 3 models:
-  - `albert-gpt-oss-120b`;
-  - `albert-gemma4-31b-think-low`;
-  - `albert-deepseek-v4-flash-think-low`.
+Two sets of results with the **renamed prompts** (21 prompts, definitions `airports.v2.yaml`, baseline `zero_v0`),
+run 1 only. Both are imported and complete, with extended results and figures.
 
-  The older configs `strategy_a_v5_ctx_albert.yaml` (243 tasks) and `strategy_a_v5_ctx_albert_108.yaml` have Gemma
-  and deepseek with thinking off. They are no longer used.
-- All Albert configs write to `results/airports/v5_ctx/strategy_a_albert/`. The paper's own results, kept for
-  comparison, are in `results/airports/v5_ctx/strategy_a/`.
-- Custom prompts: `templates/custom/`. Add a new one to the three Albert configs as
-  `- {id: ..., file: ..., output: csv}`.
-- Scoring: `.venv/bin/python scripts/score_albert.py <variant ids>`. It scores run 1 on the 108 tasks with the
-  thinking models (`--all` adds gemma/deepseek without thinking), and reports a paired bootstrap of each variant
-  against `zero`. `--no-ci` turns off every bootstrap: no "F1 95%" column (the slow part, ~8 s per model × prompt), and
-  only the difference with `zero`, without its 95% range or `P(better)`. ~1 s instead of minutes.
-- Extended results: `.venv/bin/python scripts/extend_results.py [--dir PATH]` writes `results_extended.csv` next to
-  `results.csv` (one row per run: `g`, `h`, `prediction`, `outcome`, prompt text...). It's read-only on the run files,
-  and it's a snapshot: re-run it after new runs. Column definitions: the script's docstring.
-  It renames `variant` to `strategy`, and sets `outcome = system_stop` for `truncated` runs. Both only in the extended
-  file: `results.csv` keeps `variant`, and `score_albert.py` still counts truncated runs as `abstained` (2026-12-08).
-- Figures: `.venv/bin/python scripts/plot_results.py [--dir PATH] [--all] [prompts]` reads only
-  `results_extended.csv` (same selection as `score_albert.py`) and writes `figures/f1.png` and `figures/outcomes.png`
-  in the results folder. `f1.png` has F1 and precision, both matching `score_albert.py`; failed calls are shown
-  apart in `outcomes.png`. All figure scripts also write a `.svg` next to each `.png` (for slides).
-- Comparing 2 configs: `.venv/bin/python scripts/compare_results.py <folder A> <folder B> [--all] [--name-a X] [--name-b Y] [prompts]`, from both
-  `results_extended.csv`, paired on the same tasks. Prints F1 A/B and diff (also on tasks where both runs are `ok`),
-  precision, failed share; writes `<B>/figures/compare_<A name>.png` (F1 and precision), plus `_f1.png` and
-  `_precision.png` alone. `compare_outcomes.py`, same arguments: outcome counts A/B, per-task changes (gained/lost
-  correct...), `<B>/figures/compare_outcomes_<A name>.png`. The names given replace A/B everywhere (labels next to
-  each bar, legend, title, table headers). The user's current choice: `--name-a old --name-b new`, thinking models,
-  all prompts. Compare figures are at 600 dpi, `plot_results.py` at 400.
+**50 paper tasks × 3 models** (`think_50_renamed`): 3150 rows, all `ok` except 2 deepseek `truncated`.
+- No prompt clearly beats `zero_v0`: over the 3 models together, every 95% interval of the difference includes 0 (best:
+  `zero_v0_cypher_v1`, +0.056 [-0.029, +0.139]).
+- `diff` (see Scoring) is known for 45 of the 50 tasks, and is exactly 0 for 29 of them.
+
+**Our own 10 easy + 10 hard tasks × 4 models** (`easy_hard_20`, the 3 Albert models + Qwen): 1680 rows, all `ok`.
+H = the airport's name. Easy (`diff` 0): G = IATA code. Hard (`diff` 10): G = region of the country; there the user
+wants the model to abstain, so F1 = 0 means nothing on these tasks.
+- Hard: deepseek, gemma and gpt-oss always abstain; Qwen 198 times out of 210 (its 12 errors copy the input).
+- Easy, correct out of 210: deepseek 157, gpt-oss 123, Qwen 74, gemma 21.
+- gemma has exactly 1 correct out of 10 with every prompt. Not a bug: it knows only Christchurch (CHC), and mostly
+  guesses the other codes instead of abstaining. This set can't compare prompts on F1 for gemma.
+- The scoring is strict on names ("Dushanbe International Airport" is wrong for "Dushanbe Airport"), which costs
+  deepseek the most.
+
+Open points:
+- Runs 2 and 3 are not done. Voted scoring over 3 runs as in the paper: `evaluation.taskset.score_voted` exists, but
+  `score_albert.py` keeps only `run_index == 1`.
+
+## Renamed prompts (`templates/renamed/`)
+
+`zero_vN[_TYPE_vM].txt`, variant id = file name. Full description: `templates/renamed/definitions.md`.
+- N = prompt version (SYSTEM text). v0 = paper text; v1 = v0 without "(property:value pairs)" and the entity class in
+  rule 1; v2 = v1 without "real-world" in rule 1 and without rule 3.
+- TYPE = data format: none (paper format), cypher, triples, lines, entityinfo. M = the sentence introducing the data in
+  `# Identity`: v0 "transformed into property:value pairs..." (all types), v1 "given to you with Cypher..." / "given
+  to you as (subject, predicate, object) triples" (cypher and triples only).
+- All combinations exist. Compare the same type and M for the prompt effect, the same N for the type sentence effect.
+- All have `"{properties_csv}"` in quotes except `zero_v0`, unquoted on purpose (baseline, as in the paper). So
+  `zero_v0` vs `zero_v0_TYPE_v0` also differs by the quotes.
+- `version:` in the config = N (required, as the file names have no `.vN`).
+- Closest old ids: `zero_v0` = `zero`, `zero_v0_TYPE_v0` = `zero_TYPE`, `zero_v1_cypher_v1` = `zero_cypher_v2`,
+  `zero_v2_triples_v1` = `zero_triples_v2` (small wording differences). Nothing for `zero_lines_v2/v3`.
+
+## Old prompts (`templates/custom/`, id `zero_cypher_v3` = `zero_cypher.v3.txt`)
+
+`zero` is `templates/figure2/zero.v2.txt`. Every v1 has the paper's SYSTEM text; later versions change only the SYSTEM text:
+- `zero_cypher_v2`: SYSTEM adapted to Cypher. `zero_cypher_v3`: simplified, "Cypher like structure", no rule 3.
+- `zero_triples_v2`: the cypher_v3 text adapted to triples.
+- `zero_lines_v2`: no entity class, no rule 3. `zero_lines_v3`: v2 + "Do your best to find the value", no "related only
+  to properties of nodes" line.
+- `zero_entityinfo`: `zero` with "Information coming from the entity itself:" instead of "input:".
+- The typos in the v3 text ("# Identify"...) were kept on purpose.
+
+How templates work (sections `### PAPER_INPUT`, `OWN_PROPERTY`, `NO_CONTEXT`..., placeholders): docstring of
+`src/strategy_a/templates.py`. G = known properties (own + context), H = properties to find (always 1 in v5_ctx).
+
+## Configs, tasks, definitions
+
+| Config (`configs/strategy_a_v5_ctx_albert_...`) | Tasks | Definitions | Results (`results/airports/v5_ctx/...`) |
+|---|---|---|---|
+| `think_50_renamed` | 50 | `airports.v2.yaml` | `strategy_a_albert_renamed` |
+| `think_108_notes_v2` | 108 | `airports.v2.yaml` ("new") | `strategy_a_albert_notes_v2` |
+| `think_108` | 108 | `airports.yaml` ("old") | `strategy_a_albert` |
+| (no suffix), `108`: thinking off, no longer used | 243, 108 | `airports.yaml` | `strategy_a_albert` |
+
+- Easy / hard: `configs/strategy_a_easy_hard_20_albert_think_renamed.yaml`, tasks `tasks/airports/easy_hard_20`,
+  definitions `airports.v2.yaml`, results `results/airports/easy_hard_20/strategy_a_albert_renamed_20_easy_hard`.
+- Paper's own results: `results/airports/v5_ctx/strategy_a/`.
+- Definitions (`{property_notes}`, in every prompt): `airports.yaml` has 6, `airports.v2.yaml` (by the user) all 66.
+  An empty value in a notes file stops every strategy-a command.
+- 243 tasks (`tasks/airports/v5_ctx`): balanced grid, centrality × H stratum × G stratum × |G| in {1, 3, 5}, 3 per cell.
+- 108 (`v5_ctx_resampled108`): picked by the paper's authors, ids in `data/new-diff-airports_ressampled.csv`
+  (`newDiffMeasure`, `isUnique`). Not balanced on those strata; selection code not in the repo.
+- 50 (`v5_ctx_resampled50`): 10 of the 108 per `newDiffMeasure` band of width 3, isUnique share kept, |G| spread
+  (`scripts/make_tasks/subset_by_difficulty.py`, seed 0).
+- `easy_hard_20`: same 10 random airports for both levels, one per country (`scripts/make_tasks/build_easy_hard_tasks.py
+  [--per-level 10] [--seed 0]`). Extra columns `level` and `diff`, set by hand.
+
+## Commands
+
+Environment: `.venv/` (`uv pip install --python .venv/bin/python -e ".[dev,local,api,reports]"`). Run from the project root.
+Our scripts are in `scripts/analyze_results/` (scores, extended results, figures, comparisons) and `scripts/make_tasks/`
+(task sets). The paper authors' scripts are in `make_tasks/`, `paper_analysis/` and `run_experiments/`. Each folder has a
+README to keep up to date. Every script below takes prompt ids as arguments and `--all` adds the models without thinking, except `extend_results.py`.
+
+- `strategy-a check --config C [--ping]`; `strategy-a render --config C --models M --templates V --task ID`.
+- `strategy-a run --config C --runs 1 [--models M] [--templates V] [--retry-failed]`: skips finished runs, Ctrl-C is
+  safe. `--retry-failed` redoes only `api_error` and `timeout`, not `truncated` or `parse_error`.
+- `scripts/analyze_results/score_albert.py [--dir FOLDER] [--tasks TASK_FOLDER] [--no-ci] <prompts>`: run 1, thinking models, every
+  prompt if none is given. Tasks: by default the ones of the folder's `run_manifest.json`; `--tasks` scores on another
+  set (e.g. the 108 results on the 50 tasks). Baseline: `zero`, or `zero_v0` if there is no `zero`.
+  `--no-ci` skips the bootstraps (~1 s instead of minutes).
+- `scripts/analyze_results/extend_results.py [--dir FOLDER] [--tasks TASK_FOLDER]`: writes `results_extended.csv` (a snapshot: redo
+  after each import). There, `variant` is named `strategy` and truncated runs have `outcome = system_stop`. `--tasks`
+  is needed for tasks that are not in `v5_ctx` (`--tasks tasks/airports/easy_hard_20`).
+- `scripts/analyze_results/plot_results.py [--dir FOLDER] [--split 5]`: `figures/f1` and `outcomes`, from `results_extended.csv`.
+  `--split` takes one or several values of `diff` (`--split 0,3,6`) and makes separate figures per group, plus
+  `overview_diff`. Outcome colors (the user's choice, also in `compare_outcomes.py`): green = correct, red = wrong,
+  blue = abstained.
+- `scripts/analyze_results/compare_results.py` (F1, precision) and `compare_outcomes.py`: `<folder A> <folder B> --name-a old
+  --name-b new` (the user's names), figures in B's `figures/`. Any task set: they pair the runs with the same task, model and
+  prompt id in both folders (`zero` and `zero_v0` are not paired); `--tasks TASK_FOLDER` keeps only its tasks. Shared
+  code in `scripts/analyze_results/compare_common.py`, which reuses the style of `plot_results.py`.
+- All figures are `.png` + `.svg` (for slides).
 - Tests: `.venv/bin/python -m pytest -q tests`.
-- Property definitions (`{property_notes}`, in every template, `zero` included): `data/property_notes/airports.yaml`
-  has the original 6 and is used by all runs so far: don't change it. `airports.v2.yaml` (written by the user,
-  2026-12-07) has a key for each of the 66 properties of the 243 tasks. It's used only by
-  `configs/strategy_a_v5_ctx_albert_think_108_notes_v2.yaml`, a copy of the think_108 config that writes to
-  `results/airports/v5_ctx/strategy_a_albert_notes_v2/`. `zero` must be run there too as the baseline. Score it with
-  `score_albert.py --dir results/airports/v5_ctx/strategy_a_albert_notes_v2 <prompts>`. An empty value in a notes
-  file stops every strategy-a command with a config error.
 
-## Albert specifics
+After importing server results (`results.csv`, `runs.jsonl`, `run_manifest.json`): check row counts, statuses and
+duplicates on (task_id, model, variant, run_index), then `extend_results.py`, then the figures.
 
-- The configs use `provider: openai`. Settings the OpenAI SDK doesn't know go under `params.extra.extra_body`.
-  `think:` only works with the Ollama provider, and the openai provider silently ignores it.
-- How thinking is switched on:
+## Albert and Unsloth
 
-  | Model | Switch |
-  |---|---|
-  | gpt-oss | always thinks; `reasoning_effort: low` (in `params.extra`) |
-  | Gemma 4 | `chat_template_kwargs: {enable_thinking: true}` |
-  | deepseek v4 | `chat_template_kwargs: {thinking: true\|false}` |
+- Model ids: `albert-gpt-oss-120b`, `albert-gemma4-31b-think-low`, `albert-deepseek-v4-flash-think-low`.
+- Keys in env vars or `.env` (a value already set in the shell wins): gemma `ALBERT_KEY`, gpt-oss `ALBERT_KEY_2`,
+  deepseek `ALBERT_KEY_3` (`ALBERT_KEY_2` in notes_v2). Changing key doesn't change the model id.
+- 401 = key missing or wrong; 429 = quota. The error text is in `runs.jsonl`, `parse_events`.
+- gemma on `ALBERT_KEY` seems limited to ~500 requests per day (deduced from the 429, not confirmed): retrying the same
+  day doesn't help, and one run of the 50 tasks × 21 prompts needs 1050.
+- `provider: openai`; extra settings go under `params.extra.extra_body` (`think:` is silently ignored). Thinking: gpt-oss
+  always (`reasoning_effort: low`), gemma `chat_template_kwargs: {enable_thinking: true}`, deepseek
+  `chat_template_kwargs: {thinking: true}`. `reasoning_effort` has no clear effect on gemma and deepseek.
+- Thinking tokens are included in `tokens_out`; the text is in `runs.jsonl` at
+  `calls[].response.raw.choices[0].message.reasoning`.
+- Faster: raise `max_concurrency` (no new id needed), within the quota. Never let 2 processes write to the same results
+  folder: with several keys for one model, split the tasks with separate `output_dir`/`cache_dir`, then merge. Don't
+  mix providers for one model.
 
-  `reasoning_effort` has no clear effect on Gemma or deepseek: their thinking runs to ~800 tokens (median), sometimes
-  more than 16k.
-- Albert doesn't count thinking tokens separately: `tokens_reasoning` is empty, and thinking is included in
-  `tokens_out`. The thinking text is in `runs.jsonl` at `calls[].response.raw.choices[0].message.reasoning`.
-- `--retry-failed` only redoes `api_error` and `timeout`, not `truncated` or `parse_error`.
-- The runner prints progress only every 100 runs. To see progress, count rows in `results.csv`.
-- gpt-oss-20b is not on Albert (skipped).
+- Qwen (`Qwen4-35B-A3B-MLX-4bit-think-low`) runs on the user's Unsloth server, not on Albert: key `UNSLOTH_KEY`, address
+  in the config (it changes when the tunnel restarts). The `model` must be the full `unsloth/Qwen4-35B-A3B-MLX-4bit`,
+  the short name gives a 404. `reasoning_effort` and `enable_thinking` both have an effect on it.
+- Run all the models with one `strategy-a run` command: they run in parallel, each with its own `max_concurrency`.
 
-## Prompts so far
+## Scoring
 
-All in `templates/custom/`, and all in the three Albert configs. Each variant id maps to a file: `zero_cypher_v3` is
-`zero_cypher.v3.txt`.
+- Each run is scored on its own (not the paper's vote over 3 runs). F1 = 2c / (2c + 2w + a), precision = c / (c + w),
+  recall = c / (c + w + a). Truncated and failed runs count as abstained (a).
+- `diff` (column of `results_extended.csv`) = the new difficulty, `condDiffMeasure` in `data/airport new diff.csv`, or
+  the task set's own `diff` column if it has one. Empty when unknown.
+- "F1 95%" is the repo's `taskset.bootstrap`. The paired bootstrap against `zero` was added here, it's not in the paper.
 
-| Variant id | Input written as | SYSTEM text |
-|---|---|---|
-| `zero` | the paper's input (`templates/figure2/zero.v2.txt`) | the paper's (baseline) |
-| `zero_entityinfo`, `zero_lines` | the paper's format with another wording / one line per property | the paper's |
-| `zero_cypher` (v1) | Cypher patterns | the paper's |
-| `zero_cypher_v2` | Cypher | the paper's, adapted to Cypher |
-| `zero_cypher_v3` | Cypher | simplified (no rule 3, "Cypher like structure"); written by the user |
-| `zero_triples` (v1) | (subject, predicate, object) triples | the paper's |
-| `zero_triples_v2` | triples | the v3 text with "Cypher" replaced by triples |
-| `zero_lines_v2` | one line per property (as `zero_lines`) | the paper's without the entity class in rule 1 and without rule 3; written by the user |
-| `zero_lines_v3` | one line per property | v2 with rule 1 "passed by the user in the USER part", rule 2 "Do your best to find the value", and no "related only to properties of nodes" line; written by the user |
+## Results with the old prompts (run 1, 108 tasks, complete)
 
-Within each format, only the SYSTEM text differs between versions. `zero_cypher_v3` and `zero_triples_v2` differ only
-in the input format. The v3 text has typos ("# Identify", "enrichs", "Out only"); they were kept on purpose. In `templates/renamed/` (the new naming, 2026-12-10, to be re-run) "# Identify" is fixed.
+Both folders have `zero`, cypher v1/v2/v3, lines v1/v2/v3 and triples_v2 with thinking. `zero_triples` (v1) ran only with
+the new definitions; thinking off only with the old ones, on `zero` and cypher (5 gemma cypher_v3 rows missing).
+`zero_entityinfo` never ran.
+1 run each: differences of ±0.05 are within noise.
 
-## New prompt naming (`templates/renamed/`, 2026-12-10, to be re-run)
-
-`zero_vN_TYPE_vM.txt`: N = prompt version (the SYSTEM text), M = type version (the sentence introducing the data
-in `# Identity`, on its own line: "These attributes will ..."; it is the only line that differs between types).
-The USER part (data format) is the same as the matching `templates/custom/` file. All files say "given properties"
-(not the paper's "specific"), "# Identity" and `"{properties_csv}"` (quoted). `zero_v0` is the baseline: the paper
-text with "given properties" and "# Identity", but `{properties_csv}` left unquoted on purpose, as in the paper.
-
-Full grid (21 files): prompt v0/v1/v2 × {paper format (`zero_vN`), cypher v0/v1, triples v0/v1, lines v0,
-entityinfo v0}. Prompt v1 = v0 without "(property:value pairs)" and the entity class in instr. 1; v2 = v1 without
-"real-world" and rule 3. The table in `definitions.md` lists them. All new, never run with these names; the closest
-old runs: `zero_v0` = `zero`, `zero_v0_TYPE_v0` = `zero_TYPE`, `zero_v1_cypher_v1` = `zero_cypher_v2`,
-`zero_v2_triples_v1` = `zero_triples_v2` (except the changes above).
-
-The lines prompts `zero_lines_v2` and `zero_lines_v3` have no equivalent in the new naming (removed 2026-12-10).
-
-Type sentences: v0 "transformed into property:value pairs in a property-graph database" (all types); v1 depends on
-the type: Cypher "given to you with Cypher from property-graph database", triples "given to you as (subject,
-predicate, object) triples". Type numbering is per type (2026-12-10). `templates/renamed/definitions.md` is the user's own notes on the scheme.
-
-Config: `configs/strategy_a_v5_ctx_albert_think_50_renamed.yaml` (created 2026-12-10), the only one using
-`templates/renamed/` (the other configs use `templates/custom/`, don't change that). Same models/keys/settings as
-think_108, 50 tasks (`tasks/airports/v5_ctx_resampled50`, see below), definitions `airports.v2.yaml`, results in `results/airports/v5_ctx/strategy_a_albert_renamed/`. Variant
-id = file name; `version:` = the prompt version N (the files have no `.vN` suffix). Score with
-`score_albert.py --dir results/airports/v5_ctx/strategy_a_albert_renamed`: its baseline is fixed to `zero`
-(`BASELINE`), absent there, so it gives no difference vs `zero_v0` until a baseline option is added.
-
-## Results so far (run 1 only, 108 tasks; updated 2026-12-10)
-
-- Full tables: `score_albert.py --no-ci <prompts>` (add `--dir .../strategy_a_albert_notes_v2` for the new definitions).
-- What has run (all complete, 108 tasks × run 1):
-
-  | Folder / definitions | Models | Prompts |
-  |---|---|---|
-  | `strategy_a_albert` (old, `airports.yaml`) | thinking ON (gpt-oss, gemma, deepseek) | `zero`, Cypher v1/v2/v3, lines v1/v2/v3, `zero_triples_v2` |
-  | `strategy_a_albert` (old) | gemma/deepseek thinking OFF | `zero`, Cypher v1/v2/v3 (5 gemma `zero_cypher_v3` rows missing) |
-  | `strategy_a_albert_notes_v2` (new, `airports.v2.yaml`) | thinking ON only | the same 8 prompts + `zero` |
-
-  Not run yet: `zero_triples` v1; thinking-OFF models on lines/triples and with the new definitions; runs 2 and 3.
-- Main findings (old definitions, F1):
-  - deepseek (thinking ON): `zero` 0.213, Cypher v1 0.216, v2 0.280, v3 0.311 (paired 95% range vs zero
-    [+0.006, +0.197]). Cypher v1 (paper SYSTEM text) doesn't help, and `zero_triples_v2` (v3 text) is 0.241: the gain
-    needs both the Cypher format and the newer SYSTEM text. Lines v1/v2/v3: +0.04 at most.
-  - gemma (thinking ON): every prompt within ±0.03 of `zero` (0.205). Thinking hurts gemma on `zero` (0.288 → 0.205)
-    and helps deepseek.
-  - gpt-oss: no prompt beats `zero` (0.280).
-- New vs old definitions (`strategy_a_albert_notes_v2/comparison_with_old_definitions.md`, 24 pairs):
-  - gemma better on 7 of 8 prompts (+0.016 to +0.072, higher precision each time; `zero_cypher` −0.003);
-  - deepseek about the same, except `zero_cypher` +0.048 and `zero_cypher_v3` 0.311 → 0.240;
-  - gpt-oss worse on 6 of 8 (−0.02 to −0.07), better on `zero_lines_v3` and `zero_triples_v2`.
-  - With the new definitions, every deepseek prompt beats `zero` (+0.02 to +0.06), gemma stays within ±0.03, and
-    nothing beats `zero` for gpt-oss.
-  - 1 run each: differences of ±0.05 are within noise.
-- Runs with no answer, counted as abstained: deepseek-think-low truncated, 7 with the old definitions (cypher_v3 2,
-  lines 1, lines_v2 2, lines_v3 2), 3 with the new (zero, cypher_v3, lines). No `api_error`/`timeout` left.
-- 91 old runs on `zero` from a first thinking test sit in the results under the `-think` ids (no `-low`). They are
-  not used in any table.
-- Next steps the user may ask for:
-  - 3 runs, as in the paper;
-  - then voted scoring: `evaluation.taskset.score_voted` exists, and `score_albert.py` would need to drop its
-    `run_index == 1` filter and call it.
-- Runs happen on a server: the user imports `results.csv`, `runs.jsonl`, `run_manifest.json` into the results
-  folder. A copy taken mid-run is partial: check row counts and duplicates on (task_id, model, variant, run_index).
-  After an import: `extend_results.py` (+ `--dir` for notes_v2), then the figure scripts.
-
-## Scoring details (to explain results correctly)
-
-- `scripts/score_albert.py` scores each run on its own, not the paper's vote over 3 runs. The F1 is 2c / (2c + 2w + a),
-  as in `evaluation.taskset.metrics`.
-  Precision = c / (c + w), recall = c / (c + w + a). Truncated runs and failed calls have no answer, so they count
-  as abstained (a) everywhere, figure scripts included. The formulas are also explained in `leo's readme.md`.
-- "F1 95%" comes from the repo's own `taskset.bootstrap`: tasks are drawn again with repeats, 1000 times.
-- The comparison with `zero` (the difference, its 95% range and `P(better)`) was added in `score_albert.py`. It's a
-  paired bootstrap over the same tasks, and is not in the paper.
-- The 108 tasks are ids from `data/new-diff-airports_ressampled.csv` (with `newDiffMeasure` and `isUnique`),
-  picked by the paper's authors out of the 243 of `tasks/airports/v5_ctx`. Those 243 form a balanced grid: node
-  centrality × H stratum × G stratum × |G| in {1, 3, 5}, 3 tasks per cell. The code that picked the 108 is not in the
-  repo.
-
-## Parallelizing (discussed, not done)
-
-- The 50 tasks (`tasks/airports/v5_ctx_resampled50`, 2026-12-10) are a subset of the 108 made by
-  `scripts/subset_by_difficulty.py` (seed 0): 10 per band of `newDiffMeasure` ([0,3], (3,6], (6,9], (9,12], (12,15]),
-  isUnique share kept per band, |G| spread. The 108 are not balanced on the 243's strata; all 31 isUnique tasks score > 9.
-- The runner already calls the models in parallel, with `max_concurrency` workers per model (2 now). Raising it is
-  the easy speed-up, and it doesn't change answers, so no new model id is needed. Watch for more `api_error`.
-- Several keys for the same model: one process per key, each on its own task subset, with its own `output_dir` and
-  `cache_dir`, then merge the `results.csv` and `runs.jsonl` files. Never let two processes write to the same
-  results folder.
-- Don't mix providers (Albert/Ollama) for the same model: it's not the same model build, and the thinking switch
-  differs.
+- Old definitions (F1): deepseek `zero` 0.213, cypher 0.216 / 0.280 / 0.311 (v3 vs zero: 95% [+0.006, +0.197]),
+  triples_v2 0.241, lines +0.04 at most: the gain needs Cypher and the newer SYSTEM text. gemma within ±0.03 of `zero`
+  (0.205). gpt-oss: nothing beats `zero` (0.280). Thinking hurts gemma on `zero` (0.288 → 0.205) and helps deepseek.
+- New vs old definitions: gemma better on 7 of 8 prompts (+0.016 to +0.072), deepseek about the same (cypher_v3 0.311 →
+  0.240), gpt-oss worse on 6 of 8. Details: `strategy_a_albert_notes_v2/comparison_with_old_definitions.md`.
+- 91 old `zero` rows under `-think` ids (no `-low`) are a first test: ignore them.
 
 ## Context builder (`context builder/`)
 
-- `build_context_by_ids.py` exports context(n) from Neo4j to `context builder/data/*_context[_long]_selected_nodes.csv`.
-  These files are git-ignored.
-- Usage: run from `context builder/`, with Neo4j stopped first (the script starts and stops the DBMS itself):
+`build_context_by_ids.py` exports context(n) from Neo4j (52,944 nodes, ~1.5 min). Run it from that folder with Neo4j
+stopped (it starts and stops the DBMS itself):
 
-  ```bash
-  ../.venv/bin/python build_context_by_ids.py configs/airports.json --node-ids configs/airportsnodes_ids.txt --max-hops 3
-  ```
+```bash
+../.venv/bin/python build_context_by_ids.py configs/airports.json --node-ids configs/airportsnodes_ids.txt --max-hops 3
+```
 
-  It covers 52,944 nodes and takes ~1.5 min.
-- The root column is `node_id` (renamed from `rootId` on 2026-12-01; the data was checked identical).
-  `data/Airport_context_selected_nodes.zip` still has the old `rootId` header.
-- `context builder/configs/airports.json` and `soccer.json` contain the Neo4j password, and were pushed to `origin`
-  (commit 2db5895). The user accepts this (2026-12-02): it's a local test DB. Nothing to fix.
-
-## Notes
-
-- `leo's readme.md` is the user's own notes. Update it when the setup changes, but these rules don't depend on it.
-- Committed files (`CLAUDE.md`, the readme, scripts...) must not mention anything git-ignored (see `.gitignore`),
-  such as the user's meeting notes folder.
-- The user wants short, direct answers. When they say "just answer" or "don't modify anything", only answer.
-- The user often asks in English, sometimes in French: answer in the language of the question.
-- In the shell, `rm` is aliased to `rm -i`.
+The root column is `node_id` (`rootId` in the old zip). The Neo4j password in its `configs/*.json` was pushed; the user
+accepts it (local test DB).

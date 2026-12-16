@@ -1,11 +1,11 @@
-# Strategy A on football-v1-noctx-idmix (scripts/football_identifier_mix_noctx.py): v1_ctx_idmix without context
+# Strategy A on football-v1-noctx-idmix (scripts/make_tasks/football_identifier_mix_noctx.py): v1_ctx_idmix without context
 # properties. Same prompts, models and settings as configs/strategy_a_football_idmix.yaml, and the same response
 # cache: the 189 tasks without context properties are the same prompts, so only the 44 changed tasks are called.
 #   strategy-a run --config configs/strategy_a_football_idmix_noctx.yaml --models cloud-gemma4-31b
 
 inputs:
   tasks: tasks/football/v1_noctx_idmix/tasks.csv
-  examples: data/examples/football_v1.json          # scripts/build_fewshot_examples_v2.py
+  examples: data/examples/football_v1.json          # scripts/make_tasks/build_fewshot_examples_v2.py
 runs_per_task: 3
 pfe_tokenizer: cl100k_base
 repair: true

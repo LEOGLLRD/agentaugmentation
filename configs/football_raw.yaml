@@ -1,4 +1,4 @@
-# Export of the football graph from Neo4j, unchanged (input of scripts/football_lift_stats.py).
+# Export of the football graph from Neo4j, unchanged (input of scripts/make_tasks/football_lift_stats.py).
 #   tasks snapshot --config configs/football_raw.yaml
 # Only the snapshot is used; the task set is built from the derived snapshot (configs/football_v1_ctx.yaml).
 

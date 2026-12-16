@@ -6,7 +6,7 @@
 
 inputs:
   tasks: tasks/airports/v5_ctx/tasks.csv
-  examples: data/examples/airports_v5.json          # scripts/build_fewshot_examples_v2.py
+  examples: data/examples/airports_v5.json          # scripts/make_tasks/build_fewshot_examples_v2.py
   property_notes: data/property_notes/airports.yaml # descriptions of commercial_flights, distCity, source, type, timezone, dst
 runs_per_task: 3
 pfe_tokenizer: cl100k_base

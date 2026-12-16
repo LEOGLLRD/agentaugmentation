@@ -1,7 +1,7 @@
 """Builds notebooks/energy_effort_report.ipynb: energy consumption and effort (tokens, token amplification) of the
 airports v5 runs (Strategy A, Strategy B, both) and of Strategy A on football (idmix), then of both datasets together.
 
-    venv/bin/python scripts/energy_effort_extract.py          # per-run data from the runs.jsonl files
+    venv/bin/python scripts/paper_analysis/energy_effort_extract.py          # per-run data from the runs.jsonl files
     venv/bin/python notebooks/build_energy_effort_notebook.py
     venv/bin/jupyter nbconvert --to notebook --execute --inplace notebooks/energy_effort_report.ipynb
 

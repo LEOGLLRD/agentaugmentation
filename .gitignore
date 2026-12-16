@@ -30,7 +30,7 @@ results/**/search_cache_ollama/
 results/**/strategy_b_cache/
 *.sqlite
 
-# Graph export for sharing (43 MB); regenerate with scripts/export_football_lifted.py
+# Graph export for sharing (43 MB); regenerate with scripts/make_tasks/export_football_lifted.py
 exports/
 
 # Results of earlier task-set versions, pilots and the incomplete context-off Strategy B run: kept locally, not shared

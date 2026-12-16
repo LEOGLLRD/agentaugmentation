@@ -3,7 +3,7 @@
     venv/bin/python notebooks/build_dolap2026_lineup_report_notebook.py notebooks/dolap2026_lineup_report_discussion.json
     cd notebooks && ../venv/bin/jupyter nbconvert --to notebook --execute --inplace dolap2026_lineup_report.ipynb
 
-Runs: scripts/run_dolap2026_lineup.sh (configs/strategy_a_dolap2026.yaml and configs/strategy_a_dolap2026_newprompts.yaml).
+Runs: scripts/run_experiments/run_dolap2026_lineup.sh (configs/strategy_a_dolap2026.yaml and configs/strategy_a_dolap2026_newprompts.yaml).
 The discussion cells come from the JSON file (written after looking at the results)."""
 
 import json

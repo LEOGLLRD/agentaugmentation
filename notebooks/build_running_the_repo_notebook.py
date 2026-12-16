@@ -255,7 +255,7 @@ print(f"{len(scored)} properties scored; identical outcome in the shared file: {
 
 md("""
 `results/<dataset>/<set>/scored/scored_voted.csv` holds these rows for every strategy, prompt, model and task
-(written by `notebooks/build_metrics_both_notebook.py` for airports and `scripts/football_idmix_scored.py` for
+(written by `notebooks/build_metrics_both_notebook.py` for airports and `scripts/paper_analysis/football_idmix_scored.py` for
 football). The paper's numbers on the 108 tasks, pooled over the models:
 """)
 

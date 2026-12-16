@@ -43,7 +43,10 @@ re-scored but not re-run. The DOLAP comparison uses the other four models, with 
 | `data/` | Few-shot examples (`examples/`), property descriptions (`property_notes/`), the DOLAP 2026 published data (`dolap2026/`), the resampled airport task ids and the football difficulty file. |
 | `tasks/` | Task sets: `tasks.csv` (what the strategies read), `ground_truth.csv` (only the evaluation reads it), `manifest.json`, `intermediate/` (snapshot, centrality, context, popularity). |
 | `results/` | Raw runs per task set and strategy (`results.csv`, `runs.jsonl`, `runs.csv`, `run_manifest.json`), scored rows (`scored/`), energy and effort per run (`energy_effort/`), caches. |
-| `scripts/` | Derived task sets, scored CSVs, per-run extracts, run orchestration (`run_*.sh`). |
+| `scripts/make_tasks/` | Derived task sets (football, subsets, easy / hard), few-shot examples, football graph export. |
+| `scripts/run_experiments/` | Run orchestration of the paper's experiments (`run_*.sh`). |
+| `scripts/paper_analysis/` | The paper's scored CSVs, per-run extracts and measurements. |
+| `scripts/analyze_results/` | Scores, figures and comparisons of the Strategy A prompt tests. |
 | `notebooks/` | Figures, tables and report notebooks (`build_*.py` writes a notebook; `*_discussion.json` holds its text). |
 | `docs/` | Specs, analyses and paper sections (see [Documentation](#documentation)). |
 | `tests/` | Offline tests (no Neo4j, no API calls). |
@@ -85,11 +88,11 @@ venv/bin/tasks build --config configs/airports_v5_ctx.yaml              # writes
 - Context off is a *matched* set (`no_context_output_dir`): same node, H, |G| and G stratum, with G made of the node's
   own properties. It is not the context-on tasks with the context removed.
 - A task set is never overwritten: use a new `output_dir` for a new version.
-- Football: `tasks snapshot --config configs/football_raw.yaml` → `scripts/football_lift_stats.py` (season
+- Football: `tasks snapshot --config configs/football_raw.yaml` → `scripts/make_tasks/football_lift_stats.py` (season
   statistics become player properties) → `tasks build --config configs/football_v1_ctx.yaml` →
-  `scripts/football_identifier_mix.py` (adds the player's name and team to G at random) →
-  `scripts/football_identifier_mix_noctx.py`.
-- Few-shot examples: `scripts/build_fewshot_examples_v2.py configs/airports_v5_ctx.yaml data/examples/airports_v5.json`.
+  `scripts/make_tasks/football_identifier_mix.py` (adds the player's name and team to G at random) →
+  `scripts/make_tasks/football_identifier_mix_noctx.py`.
+- Few-shot examples: `scripts/make_tasks/build_fewshot_examples_v2.py configs/airports_v5_ctx.yaml data/examples/airports_v5.json`.
 
 ### 2. Strategy A
 
@@ -102,8 +105,8 @@ venv/bin/strategy-a run      --config configs/strategy_a_v5_ctx.yaml [--models c
 
 Configs: `strategy_a_v5_ctx.yaml`, `strategy_a_v5_noctx.yaml`, `strategy_a_football_idmix.yaml`,
 `strategy_a_football_idmix_noctx.yaml`, and for the DOLAP comparison `strategy_a_dolap2026.yaml` (published prompts)
-and `strategy_a_dolap2026_newprompts.yaml`. `scripts/run_v5.sh` and `scripts/run_dolap2026_lineup.sh` run whole
-lineups, one model at a time.
+and `strategy_a_dolap2026_newprompts.yaml`. `scripts/run_experiments/run_v5.sh` and
+`scripts/run_experiments/run_dolap2026_lineup.sh` run whole lineups, one model at a time.
 
 ### 3. Strategy B
 
@@ -115,7 +118,7 @@ venv/bin/strategy-b replay --config configs/strategy_b_v5_ctx_memory.yaml \
 ```
 
 Football: `strategy_b_football_idmix.yaml` and `strategy_b_football_idmix_memory.yaml`. Orchestration:
-`scripts/run_v5.sh`, `scripts/run_v5_memory.sh`, `scripts/run_football_b.sh`.
+`scripts/run_experiments/run_v5.sh`, `scripts/run_experiments/run_v5_memory.sh`, `scripts/run_experiments/run_football_b.sh`.
 
 **Costs and limits.** Model calls are cheap. One Ollama web search costs about $0.015, about 95% of the cost of a
 Strategy B run. Ollama also enforces undocumented limits: about 300 searches per hour, and a block of 2–4 h after
@@ -130,12 +133,12 @@ truth) is blocked.
 ```bash
 venv/bin/python notebooks/build_metrics_both_notebook.py        # airports v5_ctx: writes results/airports/v5_ctx/scored/
 venv/bin/jupyter nbconvert --to notebook --execute --inplace notebooks/metrics_both.ipynb
-venv/bin/python scripts/football_idmix_scored.py                 # football ctx and noctx: results/football/*/scored/
-venv/bin/python scripts/football_idmix_scored.py airports/v5_noctx
-venv/bin/python scripts/energy_effort_extract.py                 # results/energy_effort/runs.csv, accuracy.csv
-venv/bin/python scripts/b_search_detail.py                       # Strategy B searches per run
-venv/bin/python scripts/a_vs_b_per_task.py [football]            # A against B per task
-venv/bin/python scripts/property_popularity.py                   # pop(p) per property
+venv/bin/python scripts/paper_analysis/football_idmix_scored.py    # football ctx and noctx: results/football/*/scored/
+venv/bin/python scripts/paper_analysis/football_idmix_scored.py airports/v5_noctx
+venv/bin/python scripts/paper_analysis/energy_effort_extract.py    # results/energy_effort/runs.csv, accuracy.csv
+venv/bin/python scripts/paper_analysis/b_search_detail.py          # Strategy B searches per run
+venv/bin/python scripts/paper_analysis/a_vs_b_per_task.py [football] # A against B per task
+venv/bin/python scripts/paper_analysis/property_popularity.py      # pop(p) per property
 ```
 
 `scored_voted.csv` has one row per (strategy, prompt, model, task, hidden property) with the voted answer, the truth

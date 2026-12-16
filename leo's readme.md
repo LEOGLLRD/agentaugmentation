@@ -63,9 +63,16 @@ tail -n +2 results/airports/v5_ctx/strategy_a_albert_notes_v2/results.csv | wc -
 Compute the results : 
 
 ```bash
-.venv/bin/python scripts/score_albert.py --all zero_cypher zero_cypher_v2 zero_cypher_v3 zero_triples_v2 | tee results_all_run1.txt
-.venv/bin/python scripts/score_albert.py --no-ci zero_lines     # no 95% ranges and no P(better): ~1 s instead of minutes
+.venv/bin/python scripts/analyze_results/score_albert.py --all zero_cypher zero_cypher_v2 zero_cypher_v3 zero_triples_v2 | tee results_all_run1.txt
+.venv/bin/python scripts/analyze_results/score_albert.py --no-ci zero_lines     # no 95% ranges and no P(better): ~1 s instead of minutes
+.venv/bin/python scripts/analyze_results/score_albert.py --no-ci --dir results/airports/v5_ctx/strategy_a_albert_renamed   # the 50 tasks, every prompt
+.venv/bin/python scripts/analyze_results/score_albert.py --no-ci --dir results/airports/easy_hard_20/strategy_a_albert_renamed_20_easy_hard   # our easy / hard tasks
+.venv/bin/python scripts/analyze_results/score_albert.py --no-ci --tasks tasks/airports/v5_ctx_resampled50   # the 108 results, on the 50 tasks only
 ```
+
+It works with any task set: by default it takes the tasks the results were run on (from `run_manifest.json`), or the
+ones given with `--tasks`. Without prompt names, it scores every prompt. Each prompt is compared with `zero`, or with
+`zero_v0` in the folders without `zero`.
 
 How the scores are computed (`metrics()` in `src/evaluation/taskset.py`; every script uses the same formulas). Each
 run's answer for the hidden property gets one outcome:
@@ -75,7 +82,7 @@ run's answer for the hidden property gets one outcome:
 - `abstained`: no value (`null`, or a marker like "unknown"). Runs with no answer count here too: truncated runs
   (`system_stop` in the extended results) and failed calls (`api_error`, `timeout`).
 
-With c correct, w wrong, a abstained and n = c + w + a (108 tasks, 1 hidden property each, run 1 only):
+With c correct, w wrong, a abstained and n = c + w + a (1 hidden property per task, run 1 only):
 - precision = c / (c + w): only the answers given, abstentions left out;
 - recall = c / n: an abstention counts as a miss, like a wrong answer;
 - F1 = 2PR / (P + R) = 2c / (2c + 2w + a).
@@ -92,6 +99,8 @@ runs. Columns:
   (`Airport`, `City`, `Country`, `ROUTE_TO`, `PASSENGERS`) and that element's id;
 - `g_context`: given properties from the context (other nodes and edges around the airport), same format;
 - `h`: the hidden property to find, same format, with the true value (always 1, on the airport);
+- `diff`: difficulty of the task (`condDiffMeasure` in `data/airport new diff.csv`; empty = no value for this task).
+  For the easy / hard tasks: 0 = easy, 10 = hard;
 - `prediction`: the model's value (`null` = no answer);
 - `outcome`: `correct`, `wrong`, `abstained`, or `system_stop` when the run was cut off by the token limit (status
   `truncated`). `system_stop` is only in this file: `score_albert.py` still counts these runs as `abstained`;
@@ -100,8 +109,9 @@ runs. Columns:
 - `prompt`: the full text sent (SYSTEM part, then USER part).
 
 ```bash
-.venv/bin/python scripts/extend_results.py
-.venv/bin/python scripts/extend_results.py --dir results/airports/v5_ctx/strategy_a_albert_notes_v2   # another results folder
+.venv/bin/python scripts/analyze_results/extend_results.py
+.venv/bin/python scripts/analyze_results/extend_results.py --dir results/airports/v5_ctx/strategy_a_albert_notes_v2   # another results folder
+.venv/bin/python scripts/analyze_results/extend_results.py --dir results/airports/easy_hard_20/strategy_a_albert_renamed_20_easy_hard --tasks tasks/airports/easy_hard_20   # our easy / hard tasks
 ```
 
 Figures from the extended results (run `extend_results.py` first). Same selection as `score_albert.py`: 108 tasks,
@@ -115,31 +125,43 @@ Every figure script (this one and the 2 compare scripts below) also writes a `.s
 image, sharp at any size in PowerPoint (Insert > Pictures).
 
 ```bash
-.venv/bin/python scripts/plot_results.py                                   # every prompt
-.venv/bin/python scripts/plot_results.py zero zero_cypher_v3 zero_lines_v3 # only these prompts
-.venv/bin/python scripts/plot_results.py --dir results/airports/v5_ctx/strategy_a_albert_notes_v2
+.venv/bin/python scripts/analyze_results/plot_results.py                                   # every prompt
+.venv/bin/python scripts/analyze_results/plot_results.py zero zero_cypher_v3 zero_lines_v3 # only these prompts
+.venv/bin/python scripts/analyze_results/plot_results.py --dir results/airports/v5_ctx/strategy_a_albert_notes_v2
+```
+
+Split by difficulty: `--split` takes one or several values of the `diff` column (a task equal to a value goes in the
+group below it). Each group has its own `f1` and `outcomes` figures (`outcomes_diff_le5`, `outcomes_diff_gt5`...), and
+`overview_diff` puts the groups side by side, per model. Tasks without a `diff` are left out; a group without any
+correct answer has no `f1` figure. In a folder without `zero`, the lines are for `zero_v0`.
+
+```bash
+.venv/bin/python scripts/analyze_results/plot_results.py --dir results/airports/easy_hard_20/strategy_a_albert_renamed_20_easy_hard --split 5
+.venv/bin/python scripts/analyze_results/plot_results.py --dir results/airports/v5_ctx/strategy_a_albert_renamed --split 0,3,6   # <= 0, 0 to 3, 3 to 6, > 6
 ```
 
 Compare 2 results folders (2 configs), from their extended results (run `extend_results.py` on both first). Paired on
-the same tasks, for the model x prompt pairs both folders have. Prints a table: F1 of A and B and the difference
+the same tasks, for the model x prompt pairs both folders have (same ids needed: `zero` and `zero_v0` are not paired).
+Works with any task set; `--tasks FOLDER` keeps only the tasks of a task set. Prints a table: F1 of A and B and the difference
 (B - A); the same F1 on the tasks where both runs succeeded (`_ok` columns: failed calls on one side don't bias it);
 precision; share of failed calls. Writes the figure `<B>/figures/compare_<A folder name>.png` (F1 on top, precision
 below), and the 2 parts alone: `compare_<A folder name>_f1.png`, `compare_<A folder name>_precision.png`.
 
 ```bash
-.venv/bin/python scripts/compare_results.py results/airports/v5_ctx/strategy_a_albert results/airports/v5_ctx/strategy_a_albert_notes_v2
-.venv/bin/python scripts/compare_results.py <A> <B> zero zero_lines_v3   # only these prompts; --all adds the models without thinking
-.venv/bin/python scripts/compare_results.py <A> <B> --name-a "old definitions" --name-b "new definitions"   # names shown instead of the folder names
+.venv/bin/python scripts/analyze_results/compare_results.py results/airports/v5_ctx/strategy_a_albert results/airports/v5_ctx/strategy_a_albert_notes_v2
+.venv/bin/python scripts/analyze_results/compare_results.py <A> <B> zero zero_lines_v3   # only these prompts; --all adds the models without thinking
+.venv/bin/python scripts/analyze_results/compare_results.py <A> <B> --name-a "old definitions" --name-b "new definitions"   # names shown instead of the folder names
+.venv/bin/python scripts/analyze_results/compare_results.py <A> <B> --tasks tasks/airports/v5_ctx_resampled50   # only the 50 tasks
 ```
 
 Compare the outcomes of 2 results folders (same selection and options as `compare_results.py`, `--name-a/--name-b`
-included). Prints the count of
+and `--tasks` included). Prints the count of
 each outcome (correct, wrong, abstained, system_stop, failed call) in A and B and the difference, then what happened
 to each task from A to B (kept correct, gained, lost, other change, unchanged). Writes the figure
 `<B>/figures/compare_outcomes_<A folder name>.png` (outcome shares, A bar above B bar).
 
 ```bash
-.venv/bin/python scripts/compare_outcomes.py results/airports/v5_ctx/strategy_a_albert results/airports/v5_ctx/strategy_a_albert_notes_v2
+.venv/bin/python scripts/analyze_results/compare_outcomes.py results/airports/v5_ctx/strategy_a_albert results/airports/v5_ctx/strategy_a_albert_notes_v2
 ```
 
 ### Property definitions v2
@@ -153,7 +175,7 @@ error.
 
 ```bash
 .venv/bin/strategy-a run --config configs/strategy_a_v5_ctx_albert_think_108_notes_v2.yaml --templates zero,zero_cypher_v3 --runs 1
-.venv/bin/python scripts/score_albert.py --dir results/airports/v5_ctx/strategy_a_albert_notes_v2 zero_cypher_v3
+.venv/bin/python scripts/analyze_results/score_albert.py --dir results/airports/v5_ctx/strategy_a_albert_notes_v2 zero_cypher_v3
 ```
 
 ## Albert API

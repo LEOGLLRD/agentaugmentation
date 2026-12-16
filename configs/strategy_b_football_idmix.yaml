@@ -1,7 +1,7 @@
 # Strategy B on football-v1-ctx-idmix (239 tasks, G = own + context properties), 5 models, 3 repetitions, Ollama web search.
 #   strategy-b check --config configs/strategy_b_football_idmix.yaml
 #   strategy-b run   --config configs/strategy_b_football_idmix.yaml [--models cloud-gpt-oss-20b] [--retry-failed]
-#   or everything, one model at a time: zsh scripts/run_football_b.sh
+#   or everything, one model at a time: zsh scripts/run_experiments/run_football_b.sh
 # The settings of airports v5 (configs/strategy_b_v5_ctx.yaml): plan v2, the same prompts, models, search
 # (Ollama web search, 30 s between calls, waits up to 6 h on a rate limit) and blocklist (only the authors' GitHub;
 # the dataset's source, fbref.com, is allowed: the agent searches as a real user would).

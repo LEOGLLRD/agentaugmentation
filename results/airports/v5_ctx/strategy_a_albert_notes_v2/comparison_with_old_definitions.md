@@ -40,8 +40,8 @@ Precision = correct / (correct + wrong).
 | gpt-oss-120b | zero_triples_v2 | 0.210 | 0.243 | +0.033 | 0.429 | 0.531 |
 
 Figures: `figures/compare_strategy_a_albert.png` (F1 and precision) and
-`figures/compare_outcomes_strategy_a_albert.png` (outcomes), made by `scripts/compare_results.py` and
-`scripts/compare_outcomes.py`.
+`figures/compare_outcomes_strategy_a_albert.png` (outcomes), made by `scripts/analyze_results/compare_results.py` and
+`scripts/analyze_results/compare_outcomes.py`.
 
 ## Reading
 

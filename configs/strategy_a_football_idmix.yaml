@@ -1,4 +1,4 @@
-# Strategy A on football-v1-ctx-idmix (scripts/football_identifier_mix.py): the player's name and the team are each
+# Strategy A on football-v1-ctx-idmix (scripts/make_tasks/football_identifier_mix.py): the player's name and the team are each
 # added to G with probability 0.38, in tasks of the high G stratum only (their own stratum). The 9 prompts of Figure 2, the 5 models of v5, 3 repetitions. No property
 # descriptions. Model calls use the key in OLLAMA_API_KEY.
 #   strategy-a estimate --config configs/strategy_a_football_idmix.yaml
@@ -6,7 +6,7 @@
 
 inputs:
   tasks: tasks/football/v1_ctx_idmix/tasks.csv
-  examples: data/examples/football_v1.json          # scripts/build_fewshot_examples_v2.py
+  examples: data/examples/football_v1.json          # scripts/make_tasks/build_fewshot_examples_v2.py
 runs_per_task: 3
 pfe_tokenizer: cl100k_base
 repair: true
