@@ -41,6 +41,11 @@ wants the model to abstain, so F1 = 0 means nothing on these tasks.
 - The scoring is strict on names ("Dushanbe International Airport" is wrong for "Dushanbe Airport"), which costs
   deepseek the most.
 
+**Same set + 10 medium tasks** (`easy_medium_hard_30`, prepared 2026-12-16, medium not run yet). Medium (`diff` 5):
+G = `commercial_flights` + the country's `armed_forces`, on 10 other airports (European only; 2 are also in easy/hard).
+Its `results.csv` starts with a copy of the 1680 easy/hard rows (only `task_set_version` changed), so 840 runs are left.
+The matching `runs.jsonl` must be copied from the 20-task folder before the run: `extend_results.py` takes the prompts there.
+
 Open points:
 - Runs 2 and 3 are not done. Voted scoring over 3 runs as in the paper: `evaluation.taskset.score_voted` exists, but
   `score_albert.py` keeps only `run_index == 1`.
@@ -84,6 +89,8 @@ How templates work (sections `### PAPER_INPUT`, `OWN_PROPERTY`, `NO_CONTEXT`...,
 
 - Easy / hard: `configs/strategy_a_easy_hard_20_albert_think_renamed.yaml`, tasks `tasks/airports/easy_hard_20`,
   definitions `airports.v2.yaml`, results `results/airports/easy_hard_20/strategy_a_albert_renamed_20_easy_hard`.
+- Easy / medium / hard: `configs/strategy_a_easy_medium_hard_30_albert_think_renamed.yaml`, tasks
+  `tasks/airports/easy_medium_hard_30`, same definitions, results `results/airports/easy_medium_hard_30/strategy_a_albert_renamed_30_easy_medium_hard`.
 - Paper's own results: `results/airports/v5_ctx/strategy_a/`.
 - Definitions (`{property_notes}`, in every prompt): `airports.yaml` has 6, `airports.v2.yaml` (by the user) all 66.
   An empty value in a notes file stops every strategy-a command.
@@ -93,7 +100,10 @@ How templates work (sections `### PAPER_INPUT`, `OWN_PROPERTY`, `NO_CONTEXT`...,
 - 50 (`v5_ctx_resampled50`): 10 of the 108 per `newDiffMeasure` band of width 3, isUnique share kept, |G| spread
   (`scripts/make_tasks/subset_by_difficulty.py`, seed 0).
 - `easy_hard_20`: same 10 random airports for both levels, one per country (`scripts/make_tasks/build_easy_hard_tasks.py
-  [--per-level 10] [--seed 0]`). Extra columns `level` and `diff`, set by hand.
+  --levels easy hard`). Extra columns `level` and `diff`, set by hand.
+- `easy_medium_hard_30`: the same 20 tasks (same ids) + 10 medium (same script, `[--levels easy medium hard]
+  [--per-level 10] [--seed 0]`). To add a level, add a JSON file in `scripts/make_tasks/levels/` (file name = level
+  name; diff, given properties, text). Don't change a level that has runs.
 
 ## Commands
 
@@ -113,7 +123,7 @@ README to keep up to date. Every script below takes prompt ids as arguments and 
   after each import). There, `variant` is named `strategy` and truncated runs have `outcome = system_stop`. `--tasks`
   is needed for tasks that are not in `v5_ctx` (`--tasks tasks/airports/easy_hard_20`).
 - `scripts/analyze_results/plot_results.py [--dir FOLDER] [--split 5]`: `figures/f1` and `outcomes`, from `results_extended.csv`.
-  `--split` takes one or several values of `diff` (`--split 0,3,6`) and makes separate figures per group, plus
+  `--split` takes one or several values of `diff` (`--split 0,3,6`) and makes separate figures per group (`--split 0,5` for easy / medium / hard), plus
   `overview_diff`. Outcome colors (the user's choice, also in `compare_outcomes.py`): green = correct, red = wrong,
   blue = abstained.
 - `scripts/analyze_results/compare_results.py` (F1, precision) and `compare_outcomes.py`: `<folder A> <folder B> --name-a old

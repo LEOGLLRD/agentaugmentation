@@ -1,0 +1,8 @@
+{
+  "diff": 5,
+  "given": [
+    {"node": "Airport", "property": "commercial_flights"},
+    {"node": "Country", "property": "armed_forces"}
+  ],
+  "text": "the airport's number of commercial flights and the armed forces of its country. Only European airports have a number of commercial flights, so this level has its own airports."
+}

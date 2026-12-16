@@ -1,0 +1,7 @@
+{
+  "diff": 0,
+  "given": [
+    {"node": "Airport", "property": "iata"}
+  ],
+  "text": "the airport's IATA code."
+}

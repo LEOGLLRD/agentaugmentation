@@ -1,16 +1,21 @@
-"""Build our own "easy" and "hard" airport tasks: find the name of the airport (H) from one given property (G).
+"""Build our own airport tasks by difficulty level: find the name of the airport (H) from given properties (G).
 
-- easy (diff = 0): G = the airport's IATA code.
-- hard (diff = 10): G = the region (continent) of the airport's country, a context property. There are only
-  5 regions, so several hard tasks have the same input, with different answers.
+Each level is a file in scripts/make_tasks/levels/ (easy.json, medium.json, hard.json...): the file name is the level's
+name. To add a level, add a file there, with
+- diff: its difficulty, set by hand (not computed);
+- given: the known properties, each with its node (Airport, City or Country: the airport, its city or its country);
+- text: what is given, for the README of the task set.
+The script doesn't have to change. Don't change a level that has runs: add a new one, with another name.
 
-The diff values are set by hand, not computed. The same airports are used for both levels, so the two can be compared
-airport by airport. They are drawn at random (seeded), with at most one airport per country.
+The airports are drawn at random (seeded), with at most one airport per country in each level. A level only uses the
+airports where all its given properties are known. Levels with the same possible airports (easy and hard) get the same
+draw, so they can be compared airport by airport.
 
-    .venv/bin/python scripts/make_tasks/build_easy_hard_tasks.py [--per-level 10] [--seed 0]
+    .venv/bin/python scripts/make_tasks/build_easy_hard_tasks.py [--levels easy medium hard] [--per-level 10] [--seed 0]
 
-Writes tasks/airports/easy_hard_<total>/: tasks.csv (same format as the other task sets, plus the columns `level` and
-`diff`; the strata and the computed difficulty are left empty), ground_truth.csv and README.md.
+Writes tasks/airports/<levels>_<total>/ (easy_medium_hard_30 with the 3 levels, easy_hard_20 with `--levels easy hard`):
+tasks.csv (same format as the other task sets, plus the columns `level` and `diff`; the strata and the computed
+difficulty are left empty), ground_truth.csv and README.md.
 """
 import argparse
 import hashlib
@@ -27,9 +32,39 @@ from taskdef.sampling import make_task_id  # noqa: E402
 
 GRAPH = ROOT / "tasks/airports/v2_ctx/intermediate"          # snapshot of the graph
 EXAMPLES = ROOT / "data/examples/airports_v5.json"           # few-shot examples
+LEVELS_FOLDER = ROOT / "scripts/make_tasks/levels"           # one JSON file per difficulty level
 PAPER_TASKS = ROOT / "tasks/airports/v5_ctx/tasks.csv"       # only used for its column names
-COUNTRY_PATH = "Airport-[OF]->City-[IN]->Country"
-LEVELS = {"easy": 0, "hard": 10}                             # level: diff
+
+# The nodes that can give a property: their path from the airport, and their distance to it (0 = the airport itself).
+NODE_PATHS = {
+    "Airport": ("Airport", 0),
+    "City": ("Airport-[OF]->City", 1),
+    "Country": ("Airport-[OF]->City-[IN]->Country", 2),
+}
+
+
+# --- Load the difficulty levels ---
+def load_levels():
+    """{level name: {"diff", "given", "text"}}, from the easiest to the hardest."""
+    levels = {}
+    for path in LEVELS_FOLDER.glob("*.json"):
+        try:
+            level = json.loads(path.read_text(encoding="utf-8"))
+        except json.JSONDecodeError as error:
+            sys.exit(f"{path}: not valid JSON ({error})")
+
+        missing = {"diff", "given", "text"} - set(level)
+        if missing:
+            sys.exit(f"{path}: missing {', '.join(sorted(missing))}")
+        for given in level["given"]:
+            if given.get("node") not in NODE_PATHS or not given.get("property"):
+                sys.exit(f'{path}: {given} needs a "node" ({", ".join(NODE_PATHS)}) and a "property"')
+        levels[path.stem] = level
+    # The name decides between two levels with the same diff, so that the order is always the same.
+    return dict(sorted(levels.items(), key=lambda item: (item[1]["diff"], item[0])))
+
+
+LEVELS = load_levels()
 
 # --- Load the graph ---
 nodes = pd.read_parquet(GRAPH / "snapshot/nodes.parquet")
@@ -51,7 +86,7 @@ def neighbours(edge_type, source_type, target_type):
 
 
 def find_usable_airports():
-    """[(airport id, country id)] for every airport that can make a clear task."""
+    """Every airport that can make a clear task, as {"Airport": node id, "City": node id, "Country": node id}."""
     cities_of = neighbours("OF", "Airport", "City")
     countries_of = neighbours("IN", "City", "Country")
     examples = {e["node_id"] for e in json.loads(EXAMPLES.read_text())["examples"]}
@@ -73,7 +108,8 @@ def find_usable_airports():
             continue
 
         # Exactly one country, and its region is known.
-        countries = {country for city in cities_of.get(airport, []) for country in countries_of.get(city, [])}
+        cities = cities_of.get(airport, [])
+        countries = {country for city in cities for country in countries_of.get(city, [])}
         if len(countries) != 1:
             continue
         country = countries.pop()
@@ -88,22 +124,33 @@ def find_usable_airports():
         if iata.lower() in name.lower().split():
             continue
 
-        usable.append((airport, country))
+        # With several cities we can't tell which one to use: no city (a level that needs it skips this airport).
+        city = cities[0] if len(cities) == 1 else None
+        usable.append({"Airport": airport, "City": city, "Country": country})
     return usable
 
 
-def choose_airports(usable, count, seed):
-    """Draw `count` airports at random, at most one per country."""
+def has_given_properties(place, level):
+    """True if every given property of the level is known. 0 is a real value: only a missing or empty one is refused."""
+    return all(node_props.get(place[given["node"]], {}).get(given["property"]) not in (None, "")
+               for given in LEVELS[level]["given"])
+
+
+def choose_airports(usable, level, count, seed):
+    """Draw `count` airports at random for a level, at most one per country."""
+    possible = [place for place in usable if has_given_properties(place, level)]
+
     # Sorting by a hash of (seed, id) shuffles the airports, always in the same order for the same seed.
-    shuffled = sorted(usable, key=lambda pair: hashlib.sha256(f"{seed}:{pair[0]}".encode()).hexdigest())
+    possible.sort(key=lambda place: hashlib.sha256(f"{seed}:{place['Airport']}".encode()).hexdigest())
 
     chosen, used_countries = [], set()
-    for airport, country in shuffled:
-        if country not in used_countries and len(chosen) < count:
-            used_countries.add(country)
-            chosen.append((airport, country))
+    for place in possible:
+        if place["Country"] not in used_countries and len(chosen) < count:
+            used_countries.add(place["Country"])
+            chosen.append(place)
     if len(chosen) < count:
-        sys.exit(f"Only {len(chosen)} airports available (one per country), {count} asked.")
+        sys.exit(f"{level}: only {len(chosen)} airports available (one per country), {count} asked.")
+    print(f"{level}: {len(possible)} airports possible")
     return chosen
 
 
@@ -121,24 +168,24 @@ def property_to_find(airport):
             "origin": "node", **scores(airport, "name")}
 
 
-def given_property(node, prop, path, hops):
-    """G: one known property. hops = distance from the airport (0 = its own property, more = context)."""
-    return {"prop_key": f"{path}.{prop}", "property_name": prop, "element_type": node_type[node], "element_id": node,
+def given_property(place, node_label, prop):
+    """One known property (G), of the airport, its city or its country."""
+    node = place[node_label]
+    path, hops = NODE_PATHS[node_label]
+    return {"prop_key": f"{path}.{prop}", "property_name": prop, "element_type": node_label, "element_id": node,
             "path": path, "origin": "context" if hops else "node", "value": node_props[node][prop],
             **scores(node, prop), "hops": hops}
 
 
-def build_task(airport, country, level, version):
+def build_task(place, level, version):
     """One task: its row in tasks.csv and its row in ground_truth.csv."""
+    airport = place["Airport"]
     h = property_to_find(airport)
-    if level == "easy":
-        g = given_property(airport, "iata", "Airport", hops=0)
-    else:
-        g = given_property(country, "region", COUNTRY_PATH, hops=2)
-    is_own = g["origin"] == "node"
+    given = [given_property(place, g["node"], g["property"]) for g in LEVELS[level]["given"]]
+    own_count = sum(g["origin"] == "node" for g in given)
 
     # make_task_id expects objects (h.prop_key), not dicts.
-    task_id = make_task_id("airports", airport, [SimpleNamespace(**h)], [SimpleNamespace(**g)])
+    task_id = make_task_id("airports", airport, [SimpleNamespace(**h)], [SimpleNamespace(**g) for g in given])
     task = {
         "task_id": task_id,
         "task_set_version": version,
@@ -148,16 +195,16 @@ def build_task(airport, country, level, version):
         "node_centrality": centrality.centrality[airport],
         "node_centrality_raw": centrality.raw_centrality[airport],
         "size_H": 1,
-        "size_G": 1,
+        "size_G": len(given),
         "H": json.dumps([h], ensure_ascii=False),
-        "G": json.dumps([g], ensure_ascii=False),
-        "n_G_own": int(is_own),
-        "n_G_context": int(not is_own),
-        "G_has_own_property": is_own,
-        "G_max_hops": g["hops"],
+        "G": json.dumps(given, ensure_ascii=False),
+        "n_G_own": own_count,
+        "n_G_context": len(given) - own_count,
+        "G_has_own_property": own_count > 0,
+        "G_max_hops": max(g["hops"] for g in given),
         "G_context_fallback": False,
         "level": level,
-        "diff": LEVELS[level],
+        "diff": LEVELS[level]["diff"],
     }
     answer = {
         "task_id": task_id,
@@ -168,45 +215,52 @@ def build_task(airport, country, level, version):
     return task, answer
 
 
-def readme_text(per_level, seed):
+def readme_text(levels, per_level, seed):
+    counts = ", ".join(f"{per_level} {level}" for level in levels)
+    details = "\n".join(f"- `level` = {level}, `diff` = {LEVELS[level]['diff']}: {LEVELS[level]['text']}"
+                        for level in levels)
     return f"""\
-{per_level} easy and {per_level} hard, on the same {per_level} airports (one per country, drawn at random).
-The property to find (H) is always the airport's `name`; one property is given (G):
-- `level` = easy, `diff` = 0: the airport's IATA code;
-- `level` = hard, `diff` = 10: the region (continent) of the airport's country. Only 5 values, so several
-  hard tasks have the same input.
+{counts} tasks. The airports are drawn at random, one per country in each level.
+Levels with the same possible airports (easy and hard) use the same ones.
+The property to find (H) is always the airport's `name`. Given properties (G):
+{details}
 
-`diff` is set by hand, not computed. Built by `scripts/make_tasks/build_easy_hard_tasks.py --per-level {per_level} --seed {seed}`.
+`diff` is set by hand, not computed. Built by
+`scripts/make_tasks/build_easy_hard_tasks.py --levels {" ".join(levels)} --per-level {per_level} --seed {seed}`.
 """
 
 
 def main():
     parser = argparse.ArgumentParser()
-    parser.add_argument("--per-level", type=int, default=10, help="number of easy tasks (and of hard tasks)")
+    parser.add_argument("--levels", nargs="+", choices=list(LEVELS), default=list(LEVELS), help="default: all")
+    parser.add_argument("--per-level", type=int, default=10, help="number of tasks of each level")
     parser.add_argument("--seed", type=int, default=0, help="another seed draws other airports")
     args = parser.parse_args()
+    # From the easiest to the hardest, whatever the order they are given in.
+    levels = [level for level in LEVELS if level in args.levels]
 
+    total = args.per_level * len(levels)
+    version = f"airports-{'-'.join(levels)}-{total}"
     usable = find_usable_airports()
-    chosen = choose_airports(usable, args.per_level, args.seed)
+    tasks, answers = [], []
+    for level in levels:
+        for place in choose_airports(usable, level, args.per_level, args.seed):
+            task, answer = build_task(place, level, version)
+            tasks.append(task)
+            answers.append(answer)
 
-    # Every chosen airport gives one easy task and one hard task.
-    total = args.per_level * len(LEVELS)
-    version = f"airports-easy-hard-{total}"
-    built = [build_task(airport, country, level, version) for level in LEVELS for airport, country in chosen]
-    tasks, answers = zip(*built)
+            values = ", ".join(str(g["value"]) for g in json.loads(task["G"]))
+            props = node_props[place["Airport"]]
+            print(f"  {place['Airport']}  {values:<16}  {props['name']} ({props['country']})")
 
     # Same columns as the paper's tasks: the ones we don't fill (strata, difficulty...) stay empty.
     columns = list(pd.read_csv(PAPER_TASKS, nrows=0).columns) + ["level", "diff"]
-    out = ROOT / f"tasks/airports/easy_hard_{total}"
+    out = ROOT / f"tasks/airports/{'_'.join(levels)}_{total}"
     out.mkdir(exist_ok=True)
     pd.DataFrame(tasks).reindex(columns=columns).to_csv(out / "tasks.csv", index=False)
     pd.DataFrame(answers).to_csv(out / "ground_truth.csv", index=False)
-    (out / "README.md").write_text(readme_text(args.per_level, args.seed))
-
-    print(f"{len(usable)} airports possible; {total} tasks -> {out.relative_to(ROOT)}")
-    for airport, country in chosen:
-        props = node_props[airport]
-        print(f"  {airport}  {props['iata']}  {node_props[country]['region']:<8}  {props['name']} ({props['country']})")
+    (out / "README.md").write_text(readme_text(levels, args.per_level, args.seed))
+    print(f"{total} tasks -> {out.relative_to(ROOT)}")
 
 
 if __name__ == "__main__":

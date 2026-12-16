@@ -1,0 +1,7 @@
+{
+  "diff": 10,
+  "given": [
+    {"node": "Country", "property": "region"}
+  ],
+  "text": "the region (continent) of the airport's country. Only 5 values, so several tasks have the same input."
+}

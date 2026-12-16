@@ -67,6 +67,7 @@ Compute the results :
 .venv/bin/python scripts/analyze_results/score_albert.py --no-ci zero_lines     # no 95% ranges and no P(better): ~1 s instead of minutes
 .venv/bin/python scripts/analyze_results/score_albert.py --no-ci --dir results/airports/v5_ctx/strategy_a_albert_renamed   # the 50 tasks, every prompt
 .venv/bin/python scripts/analyze_results/score_albert.py --no-ci --dir results/airports/easy_hard_20/strategy_a_albert_renamed_20_easy_hard   # our easy / hard tasks
+.venv/bin/python scripts/analyze_results/score_albert.py --no-ci --dir results/airports/easy_medium_hard_30/strategy_a_albert_renamed_30_easy_medium_hard   # our easy / medium / hard tasks
 .venv/bin/python scripts/analyze_results/score_albert.py --no-ci --tasks tasks/airports/v5_ctx_resampled50   # the 108 results, on the 50 tasks only
 ```
 
@@ -112,6 +113,7 @@ runs. Columns:
 .venv/bin/python scripts/analyze_results/extend_results.py
 .venv/bin/python scripts/analyze_results/extend_results.py --dir results/airports/v5_ctx/strategy_a_albert_notes_v2   # another results folder
 .venv/bin/python scripts/analyze_results/extend_results.py --dir results/airports/easy_hard_20/strategy_a_albert_renamed_20_easy_hard --tasks tasks/airports/easy_hard_20   # our easy / hard tasks
+.venv/bin/python scripts/analyze_results/extend_results.py --dir results/airports/easy_medium_hard_30/strategy_a_albert_renamed_30_easy_medium_hard --tasks tasks/airports/easy_medium_hard_30   # our easy / medium / hard tasks
 ```
 
 Figures from the extended results (run `extend_results.py` first). Same selection as `score_albert.py`: 108 tasks,
@@ -137,6 +139,7 @@ correct answer has no `f1` figure. In a folder without `zero`, the lines are for
 
 ```bash
 .venv/bin/python scripts/analyze_results/plot_results.py --dir results/airports/easy_hard_20/strategy_a_albert_renamed_20_easy_hard --split 5
+.venv/bin/python scripts/analyze_results/plot_results.py --dir results/airports/easy_medium_hard_30/strategy_a_albert_renamed_30_easy_medium_hard --split 0,5   # easy, medium, hard
 .venv/bin/python scripts/analyze_results/plot_results.py --dir results/airports/v5_ctx/strategy_a_albert_renamed --split 0,3,6   # <= 0, 0 to 3, 3 to 6, > 6
 ```
 
