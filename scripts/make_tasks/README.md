@@ -8,7 +8,7 @@ sets are built by the `tasks build` command; these scripts derive other ones fro
 | Script | What it does | Writes |
 |---|---|---|
 | `subset_by_difficulty.py` | Picks tasks among the paper's 108, the same number per difficulty band | `v5_ctx_resampled50` |
-| `build_easy_hard_tasks.py` | Builds our own easy, medium and hard tasks: find the airport's name | `easy_medium_hard_30`, `easy_hard_20` (`--levels easy hard`) |
+| `build_easy_hard_tasks.py` | Builds our own tasks, by difficulty level | `easy_medium-easy_medium-hard_hard_40`, `easy_hard_20` (`--levels easy hard`), `easy_medium_hard_30` (before `medium` was renamed `medium-hard`) |
 
 The levels of `build_easy_hard_tasks.py` are in `levels/`, one JSON file per level (file name = level name). To add a
 level, add a file there. Don't change a level that has runs.

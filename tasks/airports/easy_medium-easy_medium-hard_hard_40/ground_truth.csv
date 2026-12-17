@@ -1,0 +1,41 @@
+task_id,prop_key,value,value_type
+0925c047d8010b56,Airport.name,"""Mutiara Airport""",string
+0cf2d748ffa68fb2,Airport.name,"""Valence-Chabeuil Airport""",string
+88346a5382effe9f,Airport.name,"""Cherepovets Airport""",string
+1389ae6a82bf0357,Airport.name,"""Dushanbe Airport""",string
+0f8f23d4e225b12f,Airport.name,"""Lappeenranta Airport""",string
+8c9c842165dd9ea6,Airport.name,"""Madang Airport""",string
+5275514c6ab7d697,Airport.name,"""Banning Municipal Airport""",string
+18cf1ae582eddc56,Airport.name,"""Christchurch International Airport""",string
+4c7ab9262ce4522d,Airport.name,"""Senador Petrônio Portela Airport""",string
+c24a22183747fb7b,Airport.name,"""Lambarene Airport""",string
+d11f89e44f75e4f5,Airport-[OF]->City-[IN]->Country.armed_forces,676000.0,float
+6b4e59791f8cdde8,Airport-[OF]->City-[IN]->Country.armed_forces,307000.0,float
+bfefbe6a1cc5fc5f,Airport-[OF]->City-[IN]->Country.armed_forces,1454000.0,float
+d27132914cb7eac5,Airport-[OF]->City-[IN]->Country.armed_forces,17000.0,float
+d41c9429aa82fc11,Airport-[OF]->City-[IN]->Country.armed_forces,25000.0,float
+e125f476ae872604,Airport-[OF]->City-[IN]->Country.armed_forces,4000.0,float
+c36dba05c37eab20,Airport-[OF]->City-[IN]->Country.armed_forces,1359000.0,float
+1afd48c1d113c132,Airport-[OF]->City-[IN]->Country.armed_forces,9000.0,float
+c2af524107da5265,Airport-[OF]->City-[IN]->Country.armed_forces,730000.0,float
+1a06fef5b2042480,Airport-[OF]->City-[IN]->Country.armed_forces,7000.0,float
+e0fe420d4237d55d,Airport.name,"""Valence-Chabeuil Airport""",string
+5d4a24469e1bc7a0,Airport.name,"""Lappeenranta Airport""",string
+7918b9adc9bd9602,Airport.name,"""Oslo, Fornebu Airport""",string
+7e936363ec97b454,Airport.name,"""Münster Osnabrück Airport""",string
+716dc536fce1c8df,Airport.name,"""Lerwick / Tingwall Airport""",string
+9895d5e44017586b,Airport.name,"""Borlange Airport""",string
+ea824dd72eb8354a,Airport.name,"""Grosseto Air Base""",string
+817b41c0bbfec266,Airport.name,"""San Javier Airport""",string
+cf5a8f5f187d7ecd,Airport.name,"""Vestmannaeyjar Airport""",string
+7f108f165da45a06,Airport.name,"""Iaşi Airport""",string
+222cf1724379dcb7,Airport.name,"""Mutiara Airport""",string
+a7959835c4a0609c,Airport.name,"""Valence-Chabeuil Airport""",string
+fc0cbaa2956cf294,Airport.name,"""Cherepovets Airport""",string
+d40ec80c475d835e,Airport.name,"""Dushanbe Airport""",string
+18320de0a23f81f9,Airport.name,"""Lappeenranta Airport""",string
+17bb2a875a2c1d37,Airport.name,"""Madang Airport""",string
+80e3135a533d7f99,Airport.name,"""Banning Municipal Airport""",string
+1ffdbfee1534d545,Airport.name,"""Christchurch International Airport""",string
+86612a10f608c28d,Airport.name,"""Senador Petrônio Portela Airport""",string
+00e599b4f7d83b3d,Airport.name,"""Lambarene Airport""",string

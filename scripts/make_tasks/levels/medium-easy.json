@@ -1,0 +1,10 @@
+{
+  "diff": 3,
+  "hidden": [
+    {"node": "Country", "property": "armed_forces"}
+  ],
+  "given": [
+    {"node": "Airport", "property": "name"}
+  ],
+  "text": "the airport's name. The model has to find its country, then the armed forces of this country."
+}

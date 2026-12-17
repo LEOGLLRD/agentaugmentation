@@ -1,10 +1,11 @@
 """Build our own airport tasks by difficulty level: find hidden properties (H) from given ones (G).
 
-Each level is a file in scripts/make_tasks/levels/ (easy.json, medium.json, hard.json...): the file name is the level's
-name. To add a level, add a file there, with
+Each level is a file in scripts/make_tasks/levels/ (easy.json, medium-easy.json, medium-hard.json, hard.json...): the
+file name is the level's name. To add a level, add a file there, with
 - diff: its difficulty, set by hand (not computed);
-- hidden: the properties to find, always of the Airport itself (the name, in the 3 levels above);
-- given: the known properties, each with its node (Airport, City or Country: the airport, its city or its country);
+- hidden: the properties to find, each with its node (Airport, City or Country: the airport, its city or its country).
+  The paper only hides properties of the airport itself;
+- given: the known properties, in the same format;
 - text: what is given, for the README of the task set.
 The script doesn't have to change. Don't change a level that has runs: add a new one, with another name.
 
@@ -12,9 +13,9 @@ The airports are drawn at random (seeded), with at most one airport per country 
 airports where all its given and hidden properties are known. Levels with the same possible airports (easy and hard) get
 the same draw, so they can be compared airport by airport.
 
-    .venv/bin/python scripts/make_tasks/build_easy_hard_tasks.py [--levels easy medium hard] [--per-level 10] [--seed 0]
+    .venv/bin/python scripts/make_tasks/build_easy_hard_tasks.py [--levels easy hard] [--per-level 10] [--seed 0]
 
-Writes tasks/airports/<levels>_<total>/ (easy_medium_hard_30 with the 3 levels, easy_hard_20 with `--levels easy hard`):
+Writes tasks/airports/<levels>_<total>/ (easy_hard_20 with `--levels easy hard`; all the levels by default):
 tasks.csv (same format as the other task sets, plus the columns `level` and `diff`; the strata and the computed
 difficulty are left empty), ground_truth.csv and README.md.
 """
@@ -58,12 +59,12 @@ def load_levels():
         missing = {"diff", "hidden", "given", "text"} - set(level)
         if missing:
             sys.exit(f"{path}: missing {', '.join(sorted(missing))}")
-        for part, allowed_nodes in (("given", list(NODE_PATHS)), ("hidden", ["Airport"])):
+        for part in ("given", "hidden"):
             if not level[part]:
                 sys.exit(f'{path}: "{part}" is empty')
             for item in level[part]:
-                if item.get("node") not in allowed_nodes or not item.get("property"):
-                    sys.exit(f'{path}: {item} in "{part}" needs a "node" ({", ".join(allowed_nodes)}) and a "property"')
+                if item.get("node") not in NODE_PATHS or not item.get("property"):
+                    sys.exit(f'{path}: {item} in "{part}" needs a "node" ({", ".join(NODE_PATHS)}) and a "property"')
         if any(item in level["given"] for item in level["hidden"]):
             sys.exit(f"{path}: the same property is both given and hidden")
         levels[path.stem] = level
@@ -175,10 +176,15 @@ def scores(node, prop):
     return {"popularity": prop_popularity, "centrality": node_centrality, "score": prop_popularity * node_centrality}
 
 
-def hidden_property(airport, prop):
-    """One property to find (H), of the airport. Its value is not given here, only in ground_truth.csv."""
-    return {"prop_key": f"Airport.{prop}", "property_name": prop, "element_type": "Airport", "path": "Airport",
-            "origin": "node", **scores(airport, prop)}
+def hidden_property(place, node_label, prop):
+    """One property to find (H), of the airport, its city or its country. Its value is only in ground_truth.csv."""
+    node = place[node_label]
+    path, hops = NODE_PATHS[node_label]
+    hidden = {"prop_key": f"{path}.{prop}", "property_name": prop, "element_type": node_label, "path": path,
+              "origin": "context" if hops else "node", **scores(node, prop)}
+    if hops:  # the paper's format has no element_id in H, because its H is always on the airport itself
+        hidden["element_id"] = node
+    return hidden
 
 
 def given_property(place, node_label, prop):
@@ -193,7 +199,7 @@ def given_property(place, node_label, prop):
 def build_task(place, level, version):
     """One task: its row in tasks.csv and its rows in ground_truth.csv (one per hidden property)."""
     airport = place["Airport"]
-    hidden = [hidden_property(airport, h["property"]) for h in LEVELS[level]["hidden"]]
+    hidden = [hidden_property(place, h["node"], h["property"]) for h in LEVELS[level]["hidden"]]
     given = [given_property(place, g["node"], g["property"]) for g in LEVELS[level]["given"]]
     own_count = sum(g["origin"] == "node" for g in given)
 
@@ -222,7 +228,7 @@ def build_task(place, level, version):
     }
     answers = []
     for h in hidden:
-        value = node_props[airport][h["property_name"]]
+        value = node_props[place[h["element_type"]]][h["property_name"]]
         answers.append({
             "task_id": task_id,
             "prop_key": h["prop_key"],
@@ -236,14 +242,14 @@ def readme_text(levels, per_level, seed):
     counts = ", ".join(f"{per_level} {level}" for level in levels)
     details = []
     for level in levels:
-        hidden = ", ".join(f"`{h['property']}`" for h in LEVELS[level]["hidden"])
+        hidden = ", ".join(f"`{h['node']}.{h['property']}`" for h in LEVELS[level]["hidden"])
         diff, text = LEVELS[level]["diff"], LEVELS[level]["text"]
         details.append(f"- `level` = {level}, `diff` = {diff}. H: {hidden}. G: {text}")
     details = "\n".join(details)
     return f"""\
 {counts} tasks. The airports are drawn at random, one per country in each level.
-Levels with the same possible airports (easy and hard) use the same ones.
-H = the properties of the airport to find, G = the given properties:
+Levels with the same possible airports use the same ones.
+H = the properties to find, G = the given properties:
 {details}
 
 `diff` is set by hand, not computed. Built by

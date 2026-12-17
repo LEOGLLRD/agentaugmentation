@@ -48,6 +48,14 @@ deepseek `truncated`. The 1680 easy/hard rows are a copy of the ones above (only
 - Medium, wrong out of 210 (the rest abstained): gemma 103, deepseek 40, gpt-oss 27, Qwen 0. On hard, gemma, deepseek
   and gpt-oss always abstained: more given properties made them guess more, not better.
 
+**4 levels, 40 tasks** (`easy_medium-easy_medium-hard_hard_40`, prepared 2026-12-17, medium-easy not run yet): the same 30 tasks
+(same ids; `medium` is now `medium-hard`, `diff` 7) + 10 `medium-easy` (`diff` 3): G = the airport's name, H = its
+country's `armed_forces`, on the easy airports. `results.csv` starts with a copy of the 2520 rows, so 840 runs are left.
+- `runs.jsonl` of the 30-task folder must be merged with the new one after the import, before `extend_results.py`.
+- Definitions `airports.v3.yaml` = v2 + the node each property belongs to ("[property of the country]"), which the prompts
+  don't say elsewhere. In this task set, only `armed_forces` differs from v2. The copied medium-hard runs had the v2 definition. Don't change v2 (it has runs).
+- The scoring reads "307,000" as 307, so it is counted wrong: check the answers with thousands separators.
+
 Open points:
 - Runs 2 and 3 are not done. Voted scoring over 3 runs as in the paper: `evaluation.taskset.score_voted` exists, but
   `score_albert.py` keeps only `run_index == 1`.
@@ -93,6 +101,8 @@ How templates work (sections `### PAPER_INPUT`, `OWN_PROPERTY`, `NO_CONTEXT`...,
   definitions `airports.v2.yaml`, results `results/airports/easy_hard_20/strategy_a_albert_renamed_20_easy_hard`.
 - Easy / medium / hard: `configs/strategy_a_easy_medium_hard_30_albert_think_renamed.yaml`, tasks
   `tasks/airports/easy_medium_hard_30`, same definitions, results `results/airports/easy_medium_hard_30/strategy_a_albert_renamed_30_easy_medium_hard`.
+- 4 levels: `configs/strategy_a_4_levels_40_albert_think_renamed.yaml`, tasks `tasks/airports/easy_medium-easy_medium-hard_hard_40`,
+  definitions `airports.v3.yaml`, results `results/airports/easy_medium-easy_medium-hard_hard_40/strategy_a_albert_renamed`.
 - Paper's own results: `results/airports/v5_ctx/strategy_a/`.
 - Definitions (`{property_notes}`, in every prompt): `airports.yaml` has 6, `airports.v2.yaml` (by the user) all 66.
   An empty value in a notes file stops every strategy-a command.
@@ -103,8 +113,9 @@ How templates work (sections `### PAPER_INPUT`, `OWN_PROPERTY`, `NO_CONTEXT`...,
   (`scripts/make_tasks/subset_by_difficulty.py`, seed 0).
 - `easy_hard_20`: same 10 random airports for both levels, one per country (`scripts/make_tasks/build_easy_hard_tasks.py
   --levels easy hard`). Extra columns `level` and `diff`, set by hand.
-- `easy_medium_hard_30`: the same 20 tasks (same ids) + 10 medium (same script, `[--levels easy medium hard]
-  [--per-level 10] [--seed 0]`). To add a level, add a JSON file in `scripts/make_tasks/levels/` (file name = level
+- `easy_medium_hard_30`: the same 20 tasks (same ids) + 10 medium (same script, before `medium` was renamed
+  `medium-hard`: kept as it is, with `diff` 5).
+- `easy_medium-easy_medium-hard_hard_40`: the same 30 tasks + 10 medium-easy (same script, all the levels). To add a level, add a JSON file in `scripts/make_tasks/levels/` (file name = level
   name; diff, hidden and given properties, text). Don't change a level that has runs.
 
 ## Commands

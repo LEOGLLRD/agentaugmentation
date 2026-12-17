@@ -53,11 +53,11 @@ one is not redone on the other.
 Useful filters: `--models a,b`, `--templates t1,t2`, `--limit N` (first N tasks), `--runs N`, `--task ID` (render).
 
 To launch a run on a distant server and be able to close the terminal (`nohup`; the messages go to a log file in the
-home folder). Here, our easy / medium / hard tasks:
+home folder). Here, our tasks with 4 levels:
 
 ```bash
-nohup .venv/bin/strategy-a run --config configs/strategy_a_easy_medium_hard_30_albert_think_renamed.yaml --runs 1 > ~/easy_medium_hard_30.log 2>&1 &
-tail -f ~/easy_medium_hard_30.log      # follow the messages (Ctrl-C only stops tail, not the run)
+nohup .venv/bin/strategy-a run --config configs/strategy_a_4_levels_40_albert_think_renamed.yaml --runs 1 > ~/4_levels_40.log 2>&1 &
+tail -f ~/4_levels_40.log              # follow the messages (Ctrl-C only stops tail, not the run)
 pgrep -af "strategy-a run"             # is it still running?
 pkill -INT -f "strategy-a run"         # stop it (stops every strategy-a run of the user)
 ```
@@ -80,6 +80,7 @@ Compute the results :
 .venv/bin/python scripts/analyze_results/score_albert.py --no-ci --dir results/airports/v5_ctx/strategy_a_albert_renamed   # the 50 tasks, every prompt
 .venv/bin/python scripts/analyze_results/score_albert.py --no-ci --dir results/airports/easy_hard_20/strategy_a_albert_renamed_20_easy_hard   # our easy / hard tasks
 .venv/bin/python scripts/analyze_results/score_albert.py --no-ci --dir results/airports/easy_medium_hard_30/strategy_a_albert_renamed_30_easy_medium_hard   # our easy / medium / hard tasks
+.venv/bin/python scripts/analyze_results/score_albert.py --no-ci --dir results/airports/easy_medium-easy_medium-hard_hard_40/strategy_a_albert_renamed   # our 4 levels
 .venv/bin/python scripts/analyze_results/score_albert.py --no-ci --tasks tasks/airports/v5_ctx_resampled50   # the 108 results, on the 50 tasks only
 ```
 
@@ -126,6 +127,7 @@ runs. Columns:
 .venv/bin/python scripts/analyze_results/extend_results.py --dir results/airports/v5_ctx/strategy_a_albert_notes_v2   # another results folder
 .venv/bin/python scripts/analyze_results/extend_results.py --dir results/airports/easy_hard_20/strategy_a_albert_renamed_20_easy_hard --tasks tasks/airports/easy_hard_20   # our easy / hard tasks
 .venv/bin/python scripts/analyze_results/extend_results.py --dir results/airports/easy_medium_hard_30/strategy_a_albert_renamed_30_easy_medium_hard --tasks tasks/airports/easy_medium_hard_30   # our easy / medium / hard tasks
+.venv/bin/python scripts/analyze_results/extend_results.py --dir results/airports/easy_medium-easy_medium-hard_hard_40/strategy_a_albert_renamed --tasks tasks/airports/easy_medium-easy_medium-hard_hard_40   # our 4 levels
 ```
 
 Figures from the extended results (run `extend_results.py` first). Same selection as `score_albert.py`: 108 tasks,
@@ -153,6 +155,7 @@ correct answer has no `f1` figure. In a folder without `zero`, the lines are for
 ```bash
 .venv/bin/python scripts/analyze_results/plot_results.py --dir results/airports/easy_hard_20/strategy_a_albert_renamed_20_easy_hard --split 5
 .venv/bin/python scripts/analyze_results/plot_results.py --dir results/airports/easy_medium_hard_30/strategy_a_albert_renamed_30_easy_medium_hard --split each   # diff = 0, 5, 10
+.venv/bin/python scripts/analyze_results/plot_results.py --dir results/airports/easy_medium-easy_medium-hard_hard_40/strategy_a_albert_renamed --split each   # diff = 0, 3, 7, 10
 .venv/bin/python scripts/analyze_results/plot_results.py --dir results/airports/v5_ctx/strategy_a_albert_renamed --split 0,3,6   # <= 0, 0 to 3, 3 to 6, > 6
 ```
 

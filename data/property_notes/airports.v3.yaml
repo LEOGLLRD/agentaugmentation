@@ -1,0 +1,81 @@
+# Property definitions, v3 (2026-12-17): airports.v2.yaml + the node each property belongs to, "[property of the country]"
+# (or airport, city), when the definition didn't say it. Not added to:
+# - name, latitude, longitude, population: they are on several types of nodes, and keyed here by name only;
+# - the relationships (ROUTE_TO, PASSENGERS).
+# The texts of v2 are not changed, only completed.
+# Used by configs/strategy_a_4_levels_40_albert_think_renamed.yaml only. Don't change v2: it has finished runs.
+# Every key needs a value: an empty one stops every strategy-a command with a config error.
+commercial_flights: annual number of commercial flights at the airport (Eurostat airport statistics; European airports only)
+runways: Number of runways [property of the airport]
+runwaysWidth: Width of the runways [property of the airport]
+country: Country of the airport
+tz_database_timezone: IANA time zone [property of the airport]
+runwaysLength: Length of the runways [property of the airport]
+icao: ICAO code [property of the airport]
+iata: Iata code of the airport if he has one
+altitude: elevation above mean sea level [property of the airport]
+city: City of the airport
+latitude: Latitude of its representative point
+name: Name given to the entity
+longitude: Longitude of its representative point
+distCity: distance in metres between the airport and the centre of the city it serves, computed by the dataset authors
+source: data source of the airport record in OpenFlights (OurAirports, Legacy or User)
+type: kind of location in OpenFlights (airport, station, port or unknown) [property of the airport]
+timezone: hours offset from UTC in standard time, as in OpenFlights (e.g. -5, 1, 5.5) [property of the airport]
+dst: OpenFlights daylight saving time code (E Europe, A US/Canada, S South America, O Australia, Z New Zealand, N none, U unknown) [property of the airport]
+# Country (context)
+labor_participation: Overall labor force participation rate of the adult population (%) [property of the country]
+currency_code: ISO 4217 currency code [property of the country]
+gasoline_price: Price of gas [property of the country]
+cpi: Consumer Price Index [property of the country]
+armed_forces: active armed forces personnel (headcount) [property of the country]
+cpi_change: year-over-year CPI inflation rate (%) [property of the country]
+unemployment: Overall unemployment rate of the population (%) [property of the country]
+tax_revenue: tax revenue as a share of GDP (%) [property of the country]
+minimum_wage: minimum wage in USD per hour [property of the country]
+country_code: ISO 3166-1 format country code [property of the country]
+region: "The continent of the country (ex: Europe, Asia...)"
+agricultural_land: The land in km2 of agricultural land [property of the country]
+birth_rate: Birth rate (%) [property of the country]
+education_tertiary: Gross enrollment ratio in tertiary education, expressed as a percentage of the population in the official age group corresponding to tertiary education. Includes students of all ages. [property of the country]
+fertility_rate: average number of births per woman (children per woman) [property of the country]
+health_expenditure: Percentage of total current healthcare expenditure paid directly by households, rather than covered by government or health insurance. [property of the country]
+land_area: land area in km2 [property of the country]
+largest_city: Name of the largest city of the country
+life_expectancy: The average year of life duration (%) [property of the country]
+physicians: Overall physicians force rate (%) [property of the country]
+sub_region: The exact continent location of the country
+
+# Country, only in the 243 tasks
+alpha3: Three first letters of a country
+calling_code: international telephone calling code [property of the country]
+capital: Capital city of a country
+code: 2 first letter of the country
+forested_area: 2 first letter of the country 
+gdp: Gdp of a country
+infant_mortality: deaths of infants under age 1 per 1,000 live births [property of the country]
+iso_3166_2: Iso format code with 2 letters of a country
+language: Language of the country
+maternal_mortality: Maternal mortality ratio [property of the country]
+name2: The shortened name of a country
+region_code: UN M49 region code [property of the country]
+sub_region_code: UN M49 sub-region numeric code. [property of the country]
+total_tax_rate: Taxe rate of a country (%)
+
+# City (context; name and latitude are above, shared with Airport)
+accent_name: The name of the country with its native pronunciation (with accents) [property of the city]
+population: Total number of citizen
+countrycode: 2 first letter of the country name [property of the city]
+# ROUTE_TO relationship (flight routes)
+equipment: aircraft equipment type used on that route.
+distance: Distance between the 2 airport
+airline: Route operated by the airline with IATA code
+airline_id: Id of the airline
+duration: Time it takes to make the flight
+stops: Number of stops in made during a flight
+price: Price of the flight
+
+# PASSENGERS relationship
+nb_passengers: Number of passengers carried
+nb_seats: Number of seats
+year: information
