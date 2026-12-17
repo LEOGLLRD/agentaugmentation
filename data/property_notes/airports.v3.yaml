@@ -3,7 +3,7 @@
 # - name, latitude, longitude, population: they are on several types of nodes, and keyed here by name only;
 # - the relationships (ROUTE_TO, PASSENGERS).
 # The texts of v2 are not changed, only completed.
-# Used by configs/strategy_a_4_levels_40_albert_think_renamed.yaml only. Don't change v2: it has finished runs.
+# Not used by any config for now. Don't change v2: it has finished runs.
 # Every key needs a value: an empty one stops every strategy-a command with a config error.
 commercial_flights: annual number of commercial flights at the airport (Eurostat airport statistics; European airports only)
 runways: Number of runways [property of the airport]

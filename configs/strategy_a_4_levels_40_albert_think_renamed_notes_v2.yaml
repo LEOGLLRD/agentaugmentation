@@ -3,21 +3,21 @@
 # - medium-easy: G = name of the airport, H = armed forces of its country;
 # - medium-hard (called "medium" in the 30-task set): G = commercial flights + armed forces of the country, H = name;
 # - hard: G = region of the country, H = name. The expected behaviour is to abstain.
-# Same prompts, models, ids and settings as strategy_a_easy_medium_hard_30_albert_think_renamed.yaml. The results folder
-# starts with a copy of its finished runs (run 1), so only the medium-easy tasks are run. The copied medium-hard runs used
-# the v2 definition of armed_forces, the medium-easy ones use v3.
-#   strategy-a check --config configs/strategy_a_4_levels_40_albert_think_renamed.yaml
-#   strategy-a run   --config configs/strategy_a_4_levels_40_albert_think_renamed.yaml --runs 1
+# Same prompts, models, ids, settings and definitions (v2) as strategy_a_easy_medium_hard_30_albert_think_renamed.yaml.
+# The results folder starts with a copy of the finished runs of the 30-task set (run 1), so only the
+# medium-easy tasks are run.
+#   strategy-a check --config configs/strategy_a_4_levels_40_albert_think_renamed_notes_v2.yaml
+#   strategy-a run   --config configs/strategy_a_4_levels_40_albert_think_renamed_notes_v2.yaml --runs 1
 
 inputs:
   tasks: tasks/airports/easy_medium-easy_medium-hard_hard_40/tasks.csv   # columns level and diff (0, 3, 7, 10)
   examples: data/examples/airports_v5.json
-  property_notes: data/property_notes/airports.v3.yaml   # v3: v2 + the node each property belongs to
+  property_notes: data/property_notes/airports.v2.yaml
 runs_per_task: 3
 pfe_tokenizer: cl100k_base
 repair: true
-output_dir: results/airports/easy_medium-easy_medium-hard_hard_40/strategy_a_albert_renamed/
-cache_dir: results/airports/easy_medium-easy_medium-hard_hard_40/strategy_a_albert_renamed/cache/
+output_dir: results/airports/easy_medium-easy_medium-hard_hard_40/strategy_a_albert_renamed_notes_v2/
+cache_dir: results/airports/easy_medium-easy_medium-hard_hard_40/strategy_a_albert_renamed_notes_v2/cache/
 
 templates:
   # Every prompt version (v0, v1, v2) for every type version. A changed file = a new file and id: finished runs are

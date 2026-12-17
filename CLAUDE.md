@@ -21,7 +21,7 @@ paper (tasks, parsing, scoring). Models run on the Albert API (DINUM, OpenAI-com
 - `rm` is aliased to `rm -i`. `leo's readme.md` is the user's own notes: update it when the setup changes.
 - When writing, modifying code, make it readable and maintainable by a human. Add comments to explain.
 
-## Current state (2026-12-16)
+## Current state (2026-12-17)
 
 Three sets of results with the **renamed prompts** (21 prompts, definitions `airports.v2.yaml`, baseline `zero_v0`),
 run 1 only. All are imported and complete, with extended results and figures.
@@ -48,13 +48,14 @@ deepseek `truncated`. The 1680 easy/hard rows are a copy of the ones above (only
 - Medium, wrong out of 210 (the rest abstained): gemma 103, deepseek 40, gpt-oss 27, Qwen 0. On hard, gemma, deepseek
   and gpt-oss always abstained: more given properties made them guess more, not better.
 
-**4 levels, 40 tasks** (`easy_medium-easy_medium-hard_hard_40`, prepared 2026-12-17, medium-easy not run yet): the same 30 tasks
-(same ids; `medium` is now `medium-hard`, `diff` 7) + 10 `medium-easy` (`diff` 3): G = the airport's name, H = its
-country's `armed_forces`, on the easy airports. `results.csv` starts with a copy of the 2520 rows, so 840 runs are left.
-- `runs.jsonl` of the 30-task folder must be merged with the new one after the import, before `extend_results.py`.
-- Definitions `airports.v3.yaml` = v2 + the node each property belongs to ("[property of the country]"), which the prompts
-  don't say elsewhere. In this task set, only `armed_forces` differs from v2. The copied medium-hard runs had the v2 definition. Don't change v2 (it has runs).
-- The scoring reads "307,000" as 307, so it is counted wrong: check the answers with thousands separators.
+**4 levels, 40 tasks** (`easy_medium-easy_medium-hard_hard_40`, prepared 2026-12-17, medium-easy not run yet with v2): the
+same 30 tasks (same ids; `medium` is now `medium-hard`, `diff` 7) + 10 `medium-easy` (`diff` 3): G = the airport's name,
+H = its country's `armed_forces`, on the easy airports. `results.csv` starts with a copy of the 2520 rows, so 840 runs are left.
+- Every run must use `airports.v2.yaml`. A first medium-easy run with `airports.v3.yaml` (v2 + "[property of the country]")
+  was deleted, as it mixed two definitions in one set: 721 of the 840 runs abstained, nearly all because "armed_forces
+  doesn't apply to an airport". No config uses v3 now.
+- After the import, merge `runs.jsonl` with the one of the 30-task folder before `extend_results.py`.
+- The scoring reads "1,400,000" as 1, so it is counted wrong: check the answers with thousands separators.
 
 Open points:
 - Runs 2 and 3 are not done. Voted scoring over 3 runs as in the paper: `evaluation.taskset.score_voted` exists, but
@@ -101,8 +102,8 @@ How templates work (sections `### PAPER_INPUT`, `OWN_PROPERTY`, `NO_CONTEXT`...,
   definitions `airports.v2.yaml`, results `results/airports/easy_hard_20/strategy_a_albert_renamed_20_easy_hard`.
 - Easy / medium / hard: `configs/strategy_a_easy_medium_hard_30_albert_think_renamed.yaml`, tasks
   `tasks/airports/easy_medium_hard_30`, same definitions, results `results/airports/easy_medium_hard_30/strategy_a_albert_renamed_30_easy_medium_hard`.
-- 4 levels: `configs/strategy_a_4_levels_40_albert_think_renamed.yaml`, tasks `tasks/airports/easy_medium-easy_medium-hard_hard_40`,
-  definitions `airports.v3.yaml`, results `results/airports/easy_medium-easy_medium-hard_hard_40/strategy_a_albert_renamed`.
+- 4 levels: `configs/strategy_a_4_levels_40_albert_think_renamed_notes_v2.yaml`, tasks `tasks/airports/easy_medium-easy_medium-hard_hard_40`,
+  definitions `airports.v2.yaml`, results `results/airports/easy_medium-easy_medium-hard_hard_40/strategy_a_albert_renamed_notes_v2`.
 - Paper's own results: `results/airports/v5_ctx/strategy_a/`.
 - Definitions (`{property_notes}`, in every prompt): `airports.yaml` has 6, `airports.v2.yaml` (by the user) all 66.
   An empty value in a notes file stops every strategy-a command.
