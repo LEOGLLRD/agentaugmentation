@@ -14,8 +14,12 @@ airports where all its given and hidden properties are known. Levels with the sa
 the same draw, so they can be compared airport by airport.
 
     .venv/bin/python scripts/make_tasks/build_easy_hard_tasks.py [--levels easy hard] [--per-level 10] [--seed 0]
+        [--levels-folder FOLDER] [--name NAME]
 
-Writes tasks/airports/<levels>_<total>/ (easy_hard_20 with `--levels easy hard`; all the levels by default):
+--levels-folder reads the levels from another folder (default: levels/), for test levels that must not be built with
+the real ones. --name sets the name of the output folder and of the task set version.
+
+Writes tasks/airports/<levels>_<total>/ (or <name>/) (easy_hard_20 with `--levels easy hard`; all the levels by default):
 tasks.csv (same format as the other task sets, plus the columns `level` and `diff`; the strata and the computed
 difficulty are left empty), ground_truth.csv and README.md.
 """
@@ -47,10 +51,12 @@ NODE_PATHS = {
 
 
 # --- Load the difficulty levels ---
-def load_levels():
-    """{level name: {"diff", "hidden", "given", "text"}}, from the easiest to the hardest."""
+def load_levels(folder):
+    """{level name: {"diff", "hidden", "given", "text"}} of the JSON files of `folder`, from the easiest to the hardest."""
     levels = {}
-    for path in LEVELS_FOLDER.glob("*.json"):
+    if not folder.is_dir():
+        sys.exit(f"{folder}: no such folder")
+    for path in folder.glob("*.json"):
         try:
             level = json.loads(path.read_text(encoding="utf-8"))
         except json.JSONDecodeError as error:
@@ -72,7 +78,11 @@ def load_levels():
     return dict(sorted(levels.items(), key=lambda item: (item[1]["diff"], item[0])))
 
 
-LEVELS = load_levels()
+# Read before the graph is loaded (slow), so that a mistake in a level file stops the script at once. The folder can
+# be changed by --levels-folder, read here already as the other options need the level names.
+_folder_option = argparse.ArgumentParser(add_help=False, allow_abbrev=False)  # --levels is not --levels-folder
+_folder_option.add_argument("--levels-folder", type=Path, default=LEVELS_FOLDER)
+LEVELS = load_levels(_folder_option.parse_known_args()[0].levels_folder)
 
 # --- Load the graph ---
 nodes = pd.read_parquet(GRAPH / "snapshot/nodes.parquet")
@@ -238,7 +248,7 @@ def build_task(place, level, version):
     return task, answers
 
 
-def readme_text(levels, per_level, seed):
+def readme_text(levels, per_level, seed, options=""):
     counts = ", ".join(f"{per_level} {level}" for level in levels)
     details = []
     for level in levels:
@@ -253,21 +263,23 @@ H = the properties to find, G = the given properties:
 {details}
 
 `diff` is set by hand, not computed. Built by
-`scripts/make_tasks/build_easy_hard_tasks.py --levels {" ".join(levels)} --per-level {per_level} --seed {seed}`.
+`scripts/make_tasks/build_easy_hard_tasks.py --levels {" ".join(levels)} --per-level {per_level} --seed {seed}{options}`.
 """
 
 
 def main():
-    parser = argparse.ArgumentParser()
+    parser = argparse.ArgumentParser(parents=[_folder_option])
     parser.add_argument("--levels", nargs="+", choices=list(LEVELS), default=list(LEVELS), help="default: all")
     parser.add_argument("--per-level", type=int, default=10, help="number of tasks of each level")
     parser.add_argument("--seed", type=int, default=0, help="another seed draws other airports")
+    parser.add_argument("--name", help="name of the output folder and of the task set (default: <levels>_<total>)")
     args = parser.parse_args()
     # From the easiest to the hardest, whatever the order they are given in.
     levels = [level for level in LEVELS if level in args.levels]
 
     total = args.per_level * len(levels)
-    version = f"airports-{'-'.join(levels)}-{total}"
+    name = args.name or f"{'_'.join(levels)}_{total}"
+    version = f"airports-{name.replace('_', '-')}" if args.name else f"airports-{'-'.join(levels)}-{total}"
     usable = find_usable_airports()
     tasks, answers = [], []
     for level in levels:
@@ -282,11 +294,16 @@ def main():
 
     # Same columns as the paper's tasks: the ones we don't fill (strata, difficulty...) stay empty.
     columns = list(pd.read_csv(PAPER_TASKS, nrows=0).columns) + ["level", "diff"]
-    out = ROOT / f"tasks/airports/{'_'.join(levels)}_{total}"
+    out = ROOT / f"tasks/airports/{name}"
     out.mkdir(exist_ok=True)
     pd.DataFrame(tasks).reindex(columns=columns).to_csv(out / "tasks.csv", index=False)
     pd.DataFrame(answers).to_csv(out / "ground_truth.csv", index=False)
-    (out / "README.md").write_text(readme_text(levels, args.per_level, args.seed))
+    options = ""
+    if args.levels_folder.resolve() != LEVELS_FOLDER.resolve():
+        options += f" --levels-folder {args.levels_folder.resolve().relative_to(ROOT)}"
+    if args.name:
+        options += f" --name {args.name}"
+    (out / "README.md").write_text(readme_text(levels, args.per_level, args.seed, options))
     print(f"{total} tasks -> {out.relative_to(ROOT)}")
 
 

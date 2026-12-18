@@ -437,3 +437,38 @@ Find {properties_csv}.
     assert render(tpl, Task("t", "v", "Airport", "X", _FMT_H, _FMT_G[2:3]), "", "list").user.startswith(
         "(n:Airport {})")
 
+
+
+def test_property_notes_keyed_by_node_pick_the_property_s_own_node():
+    """A notes file can key a definition by node (Airport.name) or by name only (name): the node key wins."""
+    from strategy_a.templates import render_property_notes
+
+    H = [{"prop_key": "Airport.name", "property_name": "name", "element_type": "Airport"}]
+    G = [{"prop_key": "Airport-[OF]->City.name", "property_name": "name", "element_type": "City", "value": "lyon"},
+         {"prop_key": "Airport.iata", "property_name": "iata", "element_type": "Airport", "value": "LYS"},
+         {"prop_key": "Airport.icao", "property_name": "icao", "element_type": "Airport", "value": "LFLL"}]
+    task = Task("t", "v", "Airport", "LFLL", H, G)
+
+    by_node = {"Airport.name": "name of the airport", "City.name": "name of the city", "iata": "IATA code"}
+    assert render_property_notes(task, by_node) == (
+        "Notes on some properties:\n- name: name of the airport\n- name: name of the city\n- iata: IATA code")
+
+    # By name only (airports.v2.yaml): one line per name, as before the node keys existed.
+    assert render_property_notes(task, {"name": "a name", "icao": "ICAO code"}) == (
+        "Notes on some properties:\n- name: a name\n- icao: ICAO code")
+
+
+def test_target_provenance_names_the_node_of_each_property_to_find():
+    """{target_provenance}: one line per property of H, with its node and the path from the node of the task."""
+    from strategy_a.templates import render_target_provenance
+
+    H = [{"prop_key": "Airport.iata", "property_name": "iata", "element_type": "Airport", "path": "Airport"},
+         {"prop_key": "Airport-[OF]->City-[IN]->Country.armed_forces", "property_name": "armed_forces",
+          "element_type": "Country", "path": "Airport-[OF]->City-[IN]->Country"},
+         {"prop_key": "Airport<-[ROUTE_TO]-.airline", "property_name": "airline", "element_type": "ROUTE_TO",
+          "path": "Airport<-[ROUTE_TO]-"}]
+    task = Task("t", "v", "Airport", "LFLL", H, [])
+    assert render_target_provenance(task) == (
+        "- iata: a property of the Airport itself\n"
+        "- armed_forces: a property of a Country linked to the Airport (path: Airport-[OF]->City-[IN]->Country)\n"
+        "- airline: a property of a ROUTE_TO relationship of the Airport (path: Airport<-[ROUTE_TO]-)")

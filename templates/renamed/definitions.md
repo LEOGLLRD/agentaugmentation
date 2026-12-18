@@ -46,6 +46,16 @@ The same prompt version has the same SYSTEM text whatever the type (except the t
 - "real-world" removed (twice, in rule 1);
 - rule 3 removed.
 
+### V3 = V2 with:
+- rule 2 without "of this entity" (the models read it as: the property must be one of the input node itself, and
+  abstain on a property of its country);
+- a new rule 3: the given properties can come from a different node than the properties to find, then one line per
+  property to find with its node and its path from the input node (`{target_provenance}`), e.g.
+  `- armed_forces: a property of a Country linked to the Airport (path: Airport-[OF]->City-[IN]->Country)`, or
+  `- name: a property of the Airport itself`; when it is another node, find the value of that node.
+
+V3 exists for every type version, as V0, V1 and V2.
+
 All files have quotes around the properties (`"{properties_csv}"`), except the baseline `zero_v0`, left as in the paper.
 
 ## Type
@@ -68,15 +78,15 @@ Version numbers are per type: cypher v1 and triples v1 are not the same sentence
 
 ## Files
 
-Every prompt version exists for every type version (prompt V0, V1, V2 × each type): 21 files.
+Every prompt version (V0, V1, V2, V3) exists for every type version: 28 files.
 
 | Type | Type v0 sentence | Type v1 sentence |
 |---|---|---|
-| paper format | `zero_v0`, `zero_v1`, `zero_v2` | - |
-| cypher | `zero_v0_cypher_v0`, `zero_v1_cypher_v0`, `zero_v2_cypher_v0` | `zero_v0_cypher_v1`, `zero_v1_cypher_v1`, `zero_v2_cypher_v1` |
-| triples | `zero_v0_triples_v0`, `zero_v1_triples_v0`, `zero_v2_triples_v0` | `zero_v0_triples_v1`, `zero_v1_triples_v1`, `zero_v2_triples_v1` |
-| lines | `zero_v0_lines_v0`, `zero_v1_lines_v0`, `zero_v2_lines_v0` | - |
-| entityinfo | `zero_v0_entityinfo_v0`, `zero_v1_entityinfo_v0`, `zero_v2_entityinfo_v0` | - |
+| paper format | `zero_v0`, `zero_v1`, `zero_v2`, `zero_v3` | - |
+| cypher | `zero_v0_cypher_v0`, `zero_v1_cypher_v0`, `zero_v2_cypher_v0`, `zero_v3_cypher_v0` | `zero_v0_cypher_v1`, `zero_v1_cypher_v1`, `zero_v2_cypher_v1`, `zero_v3_cypher_v1` |
+| triples | `zero_v0_triples_v0`, `zero_v1_triples_v0`, `zero_v2_triples_v0`, `zero_v3_triples_v0` | `zero_v0_triples_v1`, `zero_v1_triples_v1`, `zero_v2_triples_v1`, `zero_v3_triples_v1` |
+| lines | `zero_v0_lines_v0`, `zero_v1_lines_v0`, `zero_v2_lines_v0`, `zero_v3_lines_v0` | - |
+| entityinfo | `zero_v0_entityinfo_v0`, `zero_v1_entityinfo_v0`, `zero_v2_entityinfo_v0`, `zero_v3_entityinfo_v0` | - |
 
 To see the effect of the prompt alone, compare files in the same cell (same type, same type version).
 To see the effect of the type sentence alone, compare `zero_vN_TYPE_v0` with `zero_vN_TYPE_v1` (same N).

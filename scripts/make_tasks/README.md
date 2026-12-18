@@ -11,7 +11,8 @@ sets are built by the `tasks build` command; these scripts derive other ones fro
 | `build_easy_hard_tasks.py` | Builds our own tasks, by difficulty level | `easy_medium-easy_medium-hard_hard_40`, `easy_hard_20` (`--levels easy hard`), `easy_medium_hard_30` (before `medium` was renamed `medium-hard`) |
 
 The levels of `build_easy_hard_tasks.py` are in `levels/`, one JSON file per level (file name = level name). To add a
-level, add a file there. Don't change a level that has runs.
+level, add a file there. Don't change a level that has runs. Test levels, which must not be built with the real ones,
+go in another folder (`--levels-folder FOLDER --name NAME`).
 
 **Football** (in `tasks/football/`), in the order to run them
 

@@ -1,0 +1,96 @@
+# Property definitions, v4 (2026-12-18): the definitions recovered from the sources of the dataset
+# (final_dictionary.csv), only those marked Confirmed or Reliable, with their unit, and without the details on how the
+# graph was built (joins, keys, files). Keyed by node: the prompts use the definition of the property's own node
+# (Airport.name and City.name differ), and show the bare property name.
+Country.code: ISO 3166‑1 alpha‑2 country code (e.g. NG)
+Country.name: English short name of the country or dependent territory (ISO 3166‑1, as on Wikipedia)
+Country.alpha3: ISO 3166‑1 alpha‑3 country code (e.g. NGA)
+Country.country_code: ISO 3166‑1 numeric code (= UN M49 code), with leading zeros (e.g. "004")
+Country.iso_3166_2: Reference to the ISO 3166‑2 subdivision list of the country (e.g. ISO 3166-2:NG)
+Country.region: UN M49 region (Africa, Americas, Asia, Europe, Oceania)
+Country.sub_region: UN M49 sub‑region (e.g. Sub‑Saharan Africa)
+Country.intermediate_region: UN M49 intermediate region (only defined for some sub‑regions) (e.g. Western Africa; empty otherwise)
+Country.region_code: UN M49 numeric code of the region (e.g. 2.0 (= "002"))
+Country.sub_region_code: UN M49 numeric code of the sub‑region (e.g. 202.0)
+Country.intermediate_region_code: UN M49 numeric code of the intermediate region (e.g. 11.0; null if empty)
+Country.name2: Name of the country (second spelling, when it differs from name)
+Country.density: Population density (persons per km²)
+Country.agricultural_land: Share of land area used for agriculture (%)
+Country.land_area: Total land area (km²)
+Country.armed_forces: Size of the armed forces (personnel)
+Country.birth_rate: Births per 1,000 population per year (‰)
+Country.calling_code: International telephone calling code (e.g. 93)
+Country.capital: Capital or major city
+Country.co2_emissions: Carbon dioxide emissions of the country in 2016 (World Bank EN.ATM.CO2E.KT, "CO2 emissions (kt)"). (kilotonnes (kt))
+Country.cpi: Consumer Price Index (index (World Bank base 2010 = 100))
+Country.cpi_change: Change of the CPI compared with the previous year (inflation) (%)
+Country.currency_code: ISO 4217 currency code (e.g. AFN)
+Country.fertility_rate: Average number of children born per woman (children / woman)
+Country.forested_area: Share of land area covered by forest (%)
+Country.gasoline_price: Pump price of one litre of gasoline in 2016 (World Bank EP.PMP.SGAS.CD, "Pump price for gasoline (US$ per liter)", data from GIZ). (USD per litre)
+Country.gdp: Gross Domestic Product (current USD)
+Country.education_primary: Gross enrolment ratio, primary education (can exceed 100) (%)
+Country.education_tertiary: Gross enrolment ratio, tertiary education (%)
+Country.infant_mortality: Deaths before age 1 per 1,000 live births (‰)
+Country.largest_city: Largest city of the country
+Country.life_expectancy: Life expectancy at birth (years)
+Country.maternal_mortality: Maternal deaths per 100,000 live births (per 100,000)
+Country.minimum_wage: Statutory minimum wage, converted to an hourly rate in US dollars, as in the Wikipedia table "List of countries by minimum wage" (rates in force around early 2018). Where a country has several rates, the lowest one is used (USD per hour)
+Country.language: Official language (only the first one is given)
+Country.health_expenditure: Share of total health expenditure paid out of pocket by households (%)
+Country.physicians: Physicians per 1,000 people (per 1,000)
+Country.population: Total population (persons)
+Country.labor_participation: Labour force participation rate (%)
+Country.tax_revenue: Tax revenue as a share of GDP (% of GDP)
+Country.total_tax_rate: Total tax and contribution rate on businesses (% of commercial profits)
+Country.unemployment: Share of the labour force that is unemployed (%)
+Country.urban_population: Number of people living in urban areas (World Bank SP.URB.TOTL, "Urban population"). (persons)
+City.rank: Position of the city in Numbeo's 2024 Mid-Year Quality of Life ranking (only the top 150 are included) (1–150)
+City.name: Name of the city, in lower case and without accents
+City.country: English name of the country
+City.quality_of_life_index: 'Overall quality of life (higher is better). Numbeo''s formula: max(0, 100 + PurchasingPower/2.5 − PriceToIncome − CostOfLiving/10 + Safety/2 + HealthCare/2.5 − TrafficTime/2 − Pollution·2/3 + Climate/3) (index)'
+City.purchasing_power_index: 'Local purchasing power: the goods and services an average net salary can buy, compared with New York City (NYC = 100) (index, NYC = 100 (higher is better))'
+City.safety_index: The inverse of Numbeo's Crime Index. It is built from survey perceptions of crime level, safety by day and night, fear of specific crimes, and property and violent crime. (0–100 (higher is safer))
+City.health_care_index: 'Perceived quality of the health‑care system: staff skill, speed, equipment, accuracy, friendliness, waiting times, location, cost (cost counts double) (0–100 (higher is better))'
+City.cost_of_living_index: Relative prices of consumer goods and services (groceries, restaurants, transport, utilities), excluding rent, compared with NYC (index, NYC = 100 (lower is cheaper))
+City.traffic_commute_time_index: Average one‑way commute time (minutes (lower is better))
+City.pollution_index: 'Perceived overall pollution: air (weight 7), drinking water, water pollution, garbage, cleanliness, noise and light, green spaces, comfort (0–100 (lower is better))'
+City.climate_index: Desirability of the climate, computed from temperatures, dew point and humidex (−100 to +100 (higher is more pleasant))
+City.countrycode: Lower‑case ISO 3166‑1 alpha‑2 code of the country (e.g. fr)
+City.accent_name: City name with its accents and capitals (e.g. Aixàs)
+City.population: Population of the city (World Gazetteer estimate) (persons)
+City.latitude: Latitude of the city (decimal degrees (WGS84))
+City.longitude: Longitude of the city (decimal degrees (WGS84))
+City.location: 'point({longitude, latitude}): a WGS‑84 spatial point'
+Airport.airport_id: Unique OpenFlights identifier of the airport
+Airport.name: Name of the airport (may or may not contain the city name)
+Airport.city: Main city served by the airport (may be spelled differently from Name)
+Airport.country: Country or territory where the airport is located (name, not code)
+Airport.iata: 3‑letter IATA code; null if not assigned or unknown (e.g. LHR)
+Airport.icao: 4‑letter ICAO code; null if not assigned (e.g. EGLL)
+Airport.latitude: Decimal degrees, usually to six significant digits; negative is South (degrees)
+Airport.longitude: Decimal degrees; negative is West (degrees)
+Airport.altitude: Altitude of the airport (feet)
+Airport.timezone: Hours offset from UTC; fractional hours as decimals (India = 5.5) (hours)
+Airport.dst: 'Daylight‑saving rule: E (Europe), A (US/Canada), S (South America), O (Australia), Z (New Zealand), N (none), U (unknown). The data is an approximation for 2009.'
+Airport.tz_database_timezone: Time zone in tz (Olson) format (e.g. Europe/London)
+Airport.type: 'Type of facility: airport, station, port, unknown'
+Airport.source: 'Origin of the record: OurAirports, Legacy (mostly DAFIF), User'
+Airport.location: 'point({longitude, latitude}): a WGS‑84 spatial point'
+Airport.commercial_flights: Number of commercial flights at the airport in 2024 (Eurostat avia_tf_airpm, source Eurocontrol). Counts arrivals + departures of scheduled and non‑scheduled flights under Instrument Flight Rules (passenger, freight and mail). Excludes military, head‑of‑state, general‑aviation and circular flights. Only for the European airports that report to Eurostat (flights / year)
+TRADE.ReporterISO3: ISO alpha‑3 code of the exporting (reporting) country (e.g. AFG)
+TRADE.ReporterName: Name of the reporting country (WITS spelling)
+TRADE.PartnerISO3: ISO alpha‑3 code of the destination (partner) country (e.g. SWE)
+TRADE.PartnerName: Name of the partner country (WITS spelling)
+TRADE.Year: Reference year (always 2021) (year)
+TRADE.TradeFlowName: Direction of the flow, as reported by the reporter (always Export)
+TRADE.TradeValue in 1000 USD: Value of all goods exported from reporter to partner during the year, as text (thousands of USD)
+TRADE.value: Value of all goods exported from reporter to partner during the year (merchandise trade, all products) (thousands of current US dollars)
+TRADE.flow: Direction of the flow, as reported by the reporter (Export)
+ROUTE_TO.airline: 2‑letter IATA or 3‑letter ICAO code of the airline (e.g. BA)
+ROUTE_TO.airline_id: Unique OpenFlights identifier of the airline
+ROUTE_TO.stops: Number of stops on the flight (0 = direct)
+ROUTE_TO.equipment: 3‑letter codes of the aircraft types generally used on the route, separated by spaces (e.g. 744 777)
+PASSENGERS.nb_passengers: 'Passengers carried (PAS_CRD): all passengers on a flight with one flight number, counted once only, not on every stage of the flight. It includes revenue and non‑revenue passengers whose journey begins or ends at the reporting airport, plus transfer passengers. It excludes direct transit passengers. (passengers / year)'
+PASSENGERS.nb_seats: 'Passenger seats available (ST_PAS): total seats offered on the commercial flights of the route (seats / year)'
+PASSENGERS.year: 'Reference year: 2024 for most countries, 2023 for BA, ME, MK and TR, 2019 for UK (year)'

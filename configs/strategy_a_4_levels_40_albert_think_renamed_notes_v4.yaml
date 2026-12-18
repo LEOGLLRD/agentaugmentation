@@ -1,0 +1,96 @@
+# Strategy A on our own tasks with 4 levels, 10 of each (tasks/airports/easy_medium-easy_medium-hard_hard_40, see its README.md):
+# - easy: G = IATA code, H = name of the airport;
+# - medium-easy: G = name of the airport, H = armed forces of its country;
+# - medium-hard (called "medium" in the 30-task set): G = commercial flights + armed forces of the country, H = name;
+# - hard: G = region of the country, H = name. The expected behaviour is to abstain.
+# All 28 renamed prompts (v0, v1, v2 and the new v3, where each property to find comes from, see
+# templates/renamed/definitions.md) with the definitions v4 (airports.v4.yaml), so that they can all be compared.
+# Same tasks, models, ids and settings as strategy_a_4_levels_40_albert_think_renamed_notes_v2.yaml; its own results
+# folder, as the definitions differ. Everything is run again (4480 runs with --runs 1).
+#   strategy-a check --config configs/strategy_a_4_levels_40_albert_think_renamed_notes_v4.yaml
+#   strategy-a run   --config configs/strategy_a_4_levels_40_albert_think_renamed_notes_v4.yaml --runs 1
+
+inputs:
+  tasks: tasks/airports/easy_medium-easy_medium-hard_hard_40/tasks.csv   # columns level and diff (0, 3, 7, 10)
+  examples: data/examples/airports_v5.json
+  property_notes: data/property_notes/airports.v4.yaml
+runs_per_task: 3
+pfe_tokenizer: cl100k_base
+repair: true
+output_dir: results/airports/easy_medium-easy_medium-hard_hard_40/strategy_a_albert_renamed_notes_v4/
+cache_dir: results/airports/easy_medium-easy_medium-hard_hard_40/strategy_a_albert_renamed_notes_v4/cache/
+
+templates:
+  # Every prompt version (v0, v1, v2, v3) for every type version. A changed file = a new file and id: finished runs are
+  # skipped by (task, model, id, run), not by the prompt text.
+  # version (written to results.csv `prompt_version`) = the prompt version N.
+  # paper format
+  - {id: zero_v0,               file: templates/renamed/zero_v0.txt, version: v0, output: csv}
+  - {id: zero_v1,               file: templates/renamed/zero_v1.txt, version: v1, output: csv}
+  - {id: zero_v2,               file: templates/renamed/zero_v2.txt, version: v2, output: csv}
+  - {id: zero_v3,               file: templates/renamed/zero_v3.txt, version: v3, output: csv}
+  # cypher
+  - {id: zero_v0_cypher_v0,     file: templates/renamed/zero_v0_cypher_v0.txt, version: v0, output: csv}
+  - {id: zero_v1_cypher_v0,     file: templates/renamed/zero_v1_cypher_v0.txt, version: v1, output: csv}
+  - {id: zero_v2_cypher_v0,     file: templates/renamed/zero_v2_cypher_v0.txt, version: v2, output: csv}
+  - {id: zero_v3_cypher_v0,     file: templates/renamed/zero_v3_cypher_v0.txt, version: v3, output: csv}
+  - {id: zero_v0_cypher_v1,     file: templates/renamed/zero_v0_cypher_v1.txt, version: v0, output: csv}
+  - {id: zero_v1_cypher_v1,     file: templates/renamed/zero_v1_cypher_v1.txt, version: v1, output: csv}
+  - {id: zero_v2_cypher_v1,     file: templates/renamed/zero_v2_cypher_v1.txt, version: v2, output: csv}
+  - {id: zero_v3_cypher_v1,     file: templates/renamed/zero_v3_cypher_v1.txt, version: v3, output: csv}
+  # triples
+  - {id: zero_v0_triples_v0,    file: templates/renamed/zero_v0_triples_v0.txt, version: v0, output: csv}
+  - {id: zero_v1_triples_v0,    file: templates/renamed/zero_v1_triples_v0.txt, version: v1, output: csv}
+  - {id: zero_v2_triples_v0,    file: templates/renamed/zero_v2_triples_v0.txt, version: v2, output: csv}
+  - {id: zero_v3_triples_v0,    file: templates/renamed/zero_v3_triples_v0.txt, version: v3, output: csv}
+  - {id: zero_v0_triples_v1,    file: templates/renamed/zero_v0_triples_v1.txt, version: v0, output: csv}
+  - {id: zero_v1_triples_v1,    file: templates/renamed/zero_v1_triples_v1.txt, version: v1, output: csv}
+  - {id: zero_v2_triples_v1,    file: templates/renamed/zero_v2_triples_v1.txt, version: v2, output: csv}
+  - {id: zero_v3_triples_v1,    file: templates/renamed/zero_v3_triples_v1.txt, version: v3, output: csv}
+  # lines
+  - {id: zero_v0_lines_v0,      file: templates/renamed/zero_v0_lines_v0.txt, version: v0, output: csv}
+  - {id: zero_v1_lines_v0,      file: templates/renamed/zero_v1_lines_v0.txt, version: v1, output: csv}
+  - {id: zero_v2_lines_v0,      file: templates/renamed/zero_v2_lines_v0.txt, version: v2, output: csv}
+  - {id: zero_v3_lines_v0,      file: templates/renamed/zero_v3_lines_v0.txt, version: v3, output: csv}
+  # entityinfo
+  - {id: zero_v0_entityinfo_v0, file: templates/renamed/zero_v0_entityinfo_v0.txt, version: v0, output: csv}
+  - {id: zero_v1_entityinfo_v0, file: templates/renamed/zero_v1_entityinfo_v0.txt, version: v1, output: csv}
+  - {id: zero_v2_entityinfo_v0, file: templates/renamed/zero_v2_entityinfo_v0.txt, version: v2, output: csv}
+  - {id: zero_v3_entityinfo_v0, file: templates/renamed/zero_v3_entityinfo_v0.txt, version: v3, output: csv}
+
+model_defaults:
+  provider: openai                                   # Albert speaks the OpenAI Chat Completions API
+  base_url: https://albert.api.etalab.gouv.fr/v1
+  api_key_env: ALBERT_KEY                   # set in ~/.bashrc; a model can set its own (second Albert account)
+  params: {temperature: 0.7, max_tokens: 4096}
+  max_concurrency: 4
+  timeout_s: 300
+  max_retries: 5
+  energy: {method: none}
+
+models:
+  # Thinking on, effort low, for all 3 models.
+  # - gpt-oss always thinks.
+  # - gemma and deepseek: thinking is turned on by chat_template_kwargs (`think:` only works with the Ollama provider).
+  #   reasoning_effort: low is sent too, but a test on 2026-11-25 showed no clear effect on their thinking length.
+  # - Thinking can go past 4096 tokens (deepseek: ~40% of runs), hence max_tokens 16384 for gemma and deepseek.
+  - id: albert-gpt-oss-120b
+    model: gpt-oss-120b
+    # max_tokens 16384 as the 2 others (2026-12-08). Same model id: gpt-oss never went past 532 output tokens
+    params: {max_tokens: 16384, extra: {reasoning_effort: low}}
+    api_key_env: ALBERT_KEY_2
+  - id: albert-gemma4-31b-think-low
+    model: gemma-4-31b-it
+    params: {max_tokens: 16384, extra: {reasoning_effort: low, extra_body: {chat_template_kwargs: {enable_thinking: true}}}}
+  - id: albert-deepseek-v4-flash-think-low
+    model: deepseek-v4-flash-0731
+    api_key_env: ALBERT_KEY_3   # 2nd Albert account
+    params: {max_tokens: 16384, extra: {reasoning_effort: low, extra_body: {chat_template_kwargs: {thinking: true}}}}
+  # Unsloth Studio server (OpenAI-compatible, through a Cloudflare tunnel: the URL changes when the tunnel restarts).
+  # `model` must be the full name of the loaded model, with "unsloth/". Thinking: enable_thinking, as gemma.
+  - id: Qwen4-35B-A3B-MLX-4bit-think-low
+    model: unsloth/Qwen4-35B-A3B-MLX-4bit
+    base_url: https://terry-artificial-personnel-would.trycloudflare.com/v1
+    api_key_env: UNSLOTH_KEY
+    max_concurrency: 3
+    params: {max_tokens: 16384, extra: {reasoning_effort: low, extra_body: {chat_template_kwargs: {enable_thinking: true}}}}

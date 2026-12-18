@@ -40,6 +40,9 @@ One property is written with {property}, {value}, {element} (its node or relatio
   ``(a node, ROUTE_TO, this Airport), (that ROUTE_TO, airline, AA)``.
 
 The few-shot examples use KNOWN_PROPERTY too.
+
+``{target_provenance}`` (SYSTEM or USER) writes where each property of H comes from, one line each:
+``- armed_forces: a property of a Country linked to the Airport (path: Airport-[OF]->City-[IN]->Country)``.
 """
 
 from __future__ import annotations
@@ -78,6 +81,8 @@ MAIN_ALLOWED = {
     # (own properties as ``input:``, context properties as published context entries) and property descriptions.
     "paper_input",
     "property_notes",
+    # Where each property of H comes from: its node and the path from the node of the task (render_target_provenance).
+    "target_provenance",
 }
 # Each group needs one of its placeholders: the known properties, the properties to find, the output format.
 REQUIRED_GROUPS = (
@@ -455,13 +460,54 @@ def paper_input_from_template(task: Task, formats: dict[str, str]) -> str:
     })
 
 
+def note_key(entry: dict, notes: dict[str, str]) -> str | None:
+    """The key of ``notes`` that describes one property of H or G, None if there is none.
+
+    A notes file can key a definition by node (``Airport.name``, ``City.name``: the element type, node or relationship,
+    then the property name) or by property name only (``name``, as in airports.v2.yaml). The node key wins, so a
+    property that exists on several nodes gets the definition of its own node."""
+    name = entry["property_name"]
+    for key in (f"{entry.get('element_type')}.{name}", name):
+        if key in notes:
+            return key
+    return None
+
+
 def render_property_notes(task: Task, notes: dict[str, str] | None) -> str:
-    """Descriptions of the properties of H and G that have one (``property_notes`` in the config)."""
+    """Descriptions of the properties of H and G that have one (``property_notes`` in the config).
+
+    One line per definition, written with the bare property name (``- name: ...``), in the order of H then G. A
+    definition used by several properties of the task is written once."""
     if not notes:
         return ""
-    names = list(dict.fromkeys([h["property_name"] for h in task.H] + [g["property_name"] for g in task.G]))
-    lines = [f"- {n}: {notes[n]}" for n in names if n in notes]
+    found = {}  # notes key -> property name shown in the prompt, first occurrence kept
+    for entry in task.H + task.G:
+        key = note_key(entry, notes)
+        if key is not None:
+            found.setdefault(key, entry["property_name"])
+    lines = [f"- {name}: {notes[key]}" for key, name in found.items()]
     return ("Notes on some properties:\n" + "\n".join(lines)) if lines else ""
+
+
+def provenance(h: dict) -> str:
+    """Where one property of H comes from, in words, with the path from the node of the task.
+
+    ``Airport``                          -> ``a property of the Airport itself``;
+    ``Airport-[OF]->City-[IN]->Country`` -> ``a property of a Country linked to the Airport (path: Airport-[OF]->City-[IN]->Country)``;
+    ``Airport<-[ROUTE_TO]-``             -> ``a property of a ROUTE_TO relationship of the Airport (path: Airport<-[ROUTE_TO]-)``.
+    """
+    start, hops = _hops(h["path"])
+    if not hops:
+        return f"a property of the {start} itself"
+    if _is_edge(h):
+        return f"a property of {_a(hops[-1][0])} relationship of the {start} (path: {h['path']})"
+    return f"a property of {_a(hops[-1][2])} linked to the {start} (path: {h['path']})"
+
+
+def render_target_provenance(task: Task) -> str:
+    """``{target_provenance}``: one line per property of H, ``- armed_forces: a property of a Country linked to ...``,
+    with the bare property name, as in ``{properties_csv}``."""
+    return "\n".join(f"- {h['property_name']}: {provenance(h)}" for h in task.H)
 
 
 def render(template: Template, task: Task, examples_text: str, fmt: str, with_context: bool = False,
@@ -481,6 +527,7 @@ def render(template: Template, task: Task, examples_text: str, fmt: str, with_co
                         else paper_input_from_template(task, template.formats) if "PAPER_INPUT" in template.formats
                         else paper_input(task)),
         "property_notes": render_property_notes(task, notes),
+        "target_provenance": render_target_provenance(task) if "target_provenance" in needed else "",
     }
     system = _tidy(fill(template.system, values)) or None
     return Rendered(system, _tidy(fill(template.user, values)), labels)

@@ -23,7 +23,7 @@ paper (tasks, parsing, scoring). Models run on the Albert API (DINUM, OpenAI-com
 
 ## Current state (2026-12-17)
 
-Three sets of results with the **renamed prompts** (21 prompts, definitions `airports.v2.yaml`, baseline `zero_v0`),
+Four sets of results with the **renamed prompts** (21 prompts, definitions `airports.v2.yaml`, baseline `zero_v0`),
 run 1 only. All are imported and complete, with extended results and figures.
 
 **50 paper tasks × 3 models** (`think_50_renamed`): 3150 rows, all `ok` except 2 deepseek `truncated`.
@@ -48,14 +48,20 @@ deepseek `truncated`. The 1680 easy/hard rows are a copy of the ones above (only
 - Medium, wrong out of 210 (the rest abstained): gemma 103, deepseek 40, gpt-oss 27, Qwen 0. On hard, gemma, deepseek
   and gpt-oss always abstained: more given properties made them guess more, not better.
 
-**4 levels, 40 tasks** (`easy_medium-easy_medium-hard_hard_40`, prepared 2026-12-17, medium-easy not run yet with v2): the
-same 30 tasks (same ids; `medium` is now `medium-hard`, `diff` 7) + 10 `medium-easy` (`diff` 3): G = the airport's name,
-H = its country's `armed_forces`, on the easy airports. `results.csv` starts with a copy of the 2520 rows, so 840 runs are left.
-- Every run must use `airports.v2.yaml`. A first medium-easy run with `airports.v3.yaml` (v2 + "[property of the country]")
-  was deleted, as it mixed two definitions in one set: 721 of the 840 runs abstained, nearly all because "armed_forces
-  doesn't apply to an airport". No config uses v3 now.
-- After the import, merge `runs.jsonl` with the one of the 30-task folder before `extend_results.py`.
+**4 levels, 40 tasks** (`easy_medium-easy_medium-hard_hard_40`, imported 2026-12-17, all with `airports.v2.yaml`): 3360 rows,
+complete, all `ok` except the same deepseek `truncated`. The same 30 tasks (same ids, rows copied; `medium` is now
+`medium-hard`, `diff` 7) + 10 `medium-easy` (`diff` 3): G = the airport's name, H = its country's `armed_forces`, on the easy airports.
+- Medium-easy is unusable: 836 of 840 abstained (the 4 answers are deepseek: 1 correct, 3 wrong). Mostly the models say that
+  an airport has no armed forces: the prompt asks for "properties of this entity". They don't look for the country.
+- A first medium-easy run with `airports.v3.yaml` (v2 + "[property of the country]"), deleted because it mixed two
+  definitions in one set, had fewer abstentions: 721 of 840 (32 correct, 87 wrong). No config uses v3 now.
 - The scoring reads "1,400,000" as 1, so it is counted wrong: check the answers with thousands separators.
+
+**Test: properties of the airport's country** (2026-12-18, local, tasks and results not kept): G = the airport's name,
+H = one property of its country, definitions `airports.v4.yaml`, 3 airports (LFLU, NZCH, KBNG), 3 Albert models,
+`zero_v0` and `zero_v2_cypher_v1`, 90 runs. Out of 18:
+`armed_forces` and `life_expectancy` 18 abstained, `unemployment` 14 abstained / 4 correct, `gasoline_price` 8 / 6 correct / 4 wrong,
+`currency_code` 16 correct. Reasonings: "not applicable to an airport", the prompt asks for the entity's own properties.
 
 Open points:
 - Runs 2 and 3 are not done. Voted scoring over 3 runs as in the paper: `evaluation.taskset.score_voted` exists, but
@@ -65,7 +71,9 @@ Open points:
 
 `zero_vN[_TYPE_vM].txt`, variant id = file name. Full description: `templates/renamed/definitions.md`.
 - N = prompt version (SYSTEM text). v0 = paper text; v1 = v0 without "(property:value pairs)" and the entity class in
-  rule 1; v2 = v1 without "real-world" in rule 1 and without rule 3.
+  rule 1; v2 = v1 without "real-world" in rule 1 and without rule 3; v3 = v2 without "of this entity" in rule 2, with a
+  new rule 3: the given properties can come from another node, and the node and path of each H property
+  (`{target_provenance}`). All 7 v3 files exist (`zero_v3`, `zero_v3_TYPE_vM`), no runs yet.
 - TYPE = data format: none (paper format), cypher, triples, lines, entityinfo. M = the sentence introducing the data in
   `# Identity`: v0 "transformed into property:value pairs..." (all types), v1 "given to you with Cypher..." / "given
   to you as (subject, predicate, object) triples" (cypher and triples only).
@@ -104,9 +112,18 @@ How templates work (sections `### PAPER_INPUT`, `OWN_PROPERTY`, `NO_CONTEXT`...,
   `tasks/airports/easy_medium_hard_30`, same definitions, results `results/airports/easy_medium_hard_30/strategy_a_albert_renamed_30_easy_medium_hard`.
 - 4 levels: `configs/strategy_a_4_levels_40_albert_think_renamed_notes_v2.yaml`, tasks `tasks/airports/easy_medium-easy_medium-hard_hard_40`,
   definitions `airports.v2.yaml`, results `results/airports/easy_medium-easy_medium-hard_hard_40/strategy_a_albert_renamed_notes_v2`.
+- 4 levels, prompt v3: `configs/strategy_a_4_levels_40_albert_think_renamed_notes_v4.yaml`, same tasks, definitions
+  `airports.v4.yaml`, all 28 prompts (the 21 + the 7 v3; 4480 runs with `--runs 1`), results
+  `.../easy_medium-easy_medium-hard_hard_40/strategy_a_albert_renamed_notes_v4` (not run yet).
 - Paper's own results: `results/airports/v5_ctx/strategy_a/`.
 - Definitions (`{property_notes}`, in every prompt): `airports.yaml` has 6, `airports.v2.yaml` (by the user) all 66.
   An empty value in a notes file stops every strategy-a command.
+- `airports.v4.yaml` (config of the prompt v3 only, not run yet): the definitions the user recovered from the dataset's sources
+  (`final_dictionary.csv`), only Confirmed or Reliable, with their unit, without the details on how the graph was
+  built (joins, keys, files). Keyed by node (`Airport.name`, `City.name`):
+  the prompt takes the key of the property's own node, else its bare name (`note_key()` in `templates.py`; v2 prompts
+  unchanged). No definition for runways, runwaysLength, runwaysWidth, distCity, Country latitude/longitude, and the
+  ROUTE_TO distance, duration, price.
 - 243 tasks (`tasks/airports/v5_ctx`): balanced grid, centrality × H stratum × G stratum × |G| in {1, 3, 5}, 3 per cell.
 - 108 (`v5_ctx_resampled108`): picked by the paper's authors, ids in `data/new-diff-airports_ressampled.csv`
   (`newDiffMeasure`, `isUnique`). Not balanced on those strata; selection code not in the repo.
@@ -158,7 +175,8 @@ duplicates on (task_id, model, variant, run_index), then `extend_results.py`, th
   deepseek `ALBERT_KEY_3` (`ALBERT_KEY_2` in notes_v2). Changing key doesn't change the model id.
 - 401 = key missing or wrong; 429 = quota. The error text is in `runs.jsonl`, `parse_events`.
 - gemma on `ALBERT_KEY` seems limited to ~500 requests per day (deduced from the 429, not confirmed): retrying the same
-  day doesn't help, and one run of the 50 tasks × 21 prompts needs 1050.
+  day doesn't help, and one run of the 50 tasks × 21 prompts needs 1050. gpt-oss (`ALBERT_KEY_2`): 1000 per day (from
+  the user). One run of the 40 tasks × 28 prompts needs 1120 per model.
 - `provider: openai`; extra settings go under `params.extra.extra_body` (`think:` is silently ignored). Thinking: gpt-oss
   always (`reasoning_effort: low`), gemma `chat_template_kwargs: {enable_thinking: true}`, deepseek
   `chat_template_kwargs: {thinking: true}`. `reasoning_effort` has no clear effect on gemma and deepseek.

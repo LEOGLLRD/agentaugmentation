@@ -53,11 +53,11 @@ one is not redone on the other.
 Useful filters: `--models a,b`, `--templates t1,t2`, `--limit N` (first N tasks), `--runs N`, `--task ID` (render).
 
 To launch a run on a distant server and be able to close the terminal (`nohup`; the messages go to a log file in the
-home folder). Here, our tasks with 4 levels:
+home folder). Here, our tasks with 4 levels, all 28 prompts with the definitions v4 (4480 runs):
 
 ```bash
-nohup .venv/bin/strategy-a run --config configs/strategy_a_4_levels_40_albert_think_renamed_notes_v2.yaml --runs 1 > ~/4_levels_40_v2.log 2>&1 &
-tail -f ~/4_levels_40_v2.log              # follow the messages (Ctrl-C only stops tail, not the run)
+nohup .venv/bin/strategy-a run --config configs/strategy_a_4_levels_40_albert_think_renamed_notes_v4.yaml --runs 1 > ~/4_levels_40_v4.log 2>&1 &
+tail -f ~/4_levels_40_v4.log              # follow the messages (Ctrl-C only stops tail, not the run)
 pgrep -af "strategy-a run"             # is it still running?
 pkill -INT -f "strategy-a run"         # stop it (stops every strategy-a run of the user)
 ```
